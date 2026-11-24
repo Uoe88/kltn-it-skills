@@ -30,44 +30,44 @@ METRIC_LABELS = {
 }
 
 
-# ----------------------------------------------------------------------------- tìm và đọc file
+# -------------------- tìm và đọc file
 def first_existing(*cands):
     for c in cands:
         if c and Path(c).exists():
             return Path(c)
     return None
 
-
+# -------------------- thư mục results mặc định
 def _default_results():
     p = first_existing(BASE / "results", Path.cwd() / "results", BASE.parent / "results")
     return str(p or BASE / "results")
 
 
-# Đường dẫn tự dò (không còn ô nhập ở thanh bên). Muốn cố định thì sửa trực tiếp 3 dòng dưới.
+# -------------- Đường dẫn cố định.
 RES = Path(_default_results())
 JD_PATH = str(first_existing(BASE / "jd_skill_binary.csv", BASE / "data" / "jd_skill_binary.csv", RES.parent / "jd_skill_binary.csv") or "")
 TAX_PATH = str(first_existing(BASE / "skill_taxonomy.csv", BASE / "data" / "skill_taxonomy.csv", RES.parent / "skill_taxonomy.csv") or "")
 
-
+# -------------------- đọc file CSV/XLSX với cache
 def rq_path(sub, fname):
     return first_existing(RES / sub / fname, RES / fname)
 
-
+# đọc CSV/XLSX với cache: cache key gồm đường dẫn + thời gian sửa đổi, để tự động load lại khi file thay đổi
 @st.cache_data(show_spinner=False)
 def _read_csv(path, mtime):
     return pd.read_csv(path, encoding="utf-8-sig")
 
-
+# đọc XLSX với cache: cache key gồm đường dẫn + thời gian sửa đổi, để tự động load lại khi file thay đổi
 @st.cache_data(show_spinner=False)
 def _read_xlsx(path, mtime):
     return pd.read_excel(path, sheet_name=None)
 
-
+# -------------------- đọc CSV/XLSX từ thư mục con của results
 def load_csv(sub, fname):
     p = rq_path(sub, fname)
     return None if p is None else _read_csv(str(p), p.stat().st_mtime)
 
-
+# -------------------- đọc nhãn skill từ taxonomy
 def load_labels():
     if not TAX_PATH or not Path(TAX_PATH).is_file():
         return {}
@@ -83,13 +83,13 @@ def load_labels():
 
 LABELS = load_labels()
 
-
+#
 def lab(x):
-    """'skill_python' hoặc 'python' -> tên đẹp (từ taxonomy nếu có)."""
+    """ Chuyển tên cột skill sang nhãn hiển thị"""
     key = x if str(x).startswith("skill_") else f"skill_{x}"
     return LABELS.get(key) or str(x).replace("skill_", "").replace("_", " ")
 
-
+# 
 def lab_combo(s):
     return " + ".join(lab(p.strip()) for p in str(s).split(" + "))
 
@@ -119,9 +119,14 @@ def top_n(label, available, default, key, lo=3):
     return st.slider(label, lo, available, min(int(default), available), key=f"{key}_{available}")
 
 
-def bar_h(n, per=24, base=140, lo=320):
-    return max(lo, base + per * n)
+# def bar_h(n, per=24, base=140, lo=320):
+#     return max(lo, base + per * n)
 
+
+def bar_h(n, per=32, base=180, lo=420):
+    return max(lo, base + per * n)
+def show(fig, target=st):
+    target.plotly_chart(fig, theme=None)
 
 def missing(script):
     st.info(f"Chưa có kết quả của {script} trong thư mục {RES}. Chạy `python run_all.py --input jd_skill_binary.csv "

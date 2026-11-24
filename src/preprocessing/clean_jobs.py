@@ -2,7 +2,7 @@
 clean_jobs.py  làm sạch 
 
 Chạy:
-    python pipeline/clean_jobs.py --input data_private/jobs_raw.xlsx --as-of 2026-09-30
+    python pipeline/clean_jobs.py --input data/jobs_raw.xlsx --as-of 2026-09-30
 
 Thứ tự xử lý:
     0. Tạo cột `source` từ source_id (báo lỗi nếu source_id lạ), điền job_id trống
@@ -446,7 +446,7 @@ def add_level(df):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--input", default=r"D:\KLTN\kltn-it-skills\data_private\jobs_raw.xlsx")
-    ap.add_argument("--outdir", default=None)
+    ap.add_argument("--outdir", default=r"D:\KLTN\kltn-it-skills\data_private\jobs_clean_demo.xlsx")
     ap.add_argument("--as-of", default=None, help="ngày 'hôm nay' để cờ crawled_at bất thường (YYYY-MM-DD)")
     a = ap.parse_args()
     out = Path(a.outdir) if a.outdir else Path(a.input).resolve().parent
@@ -489,6 +489,10 @@ def main():
     same = int(df["n_duplicates"].sum()) - cross                # bản trùng cùng nguồn bị gộp
     print(f"[PHỄU] Gộp trùng cùng nguồn : -{same}  -> còn {n_raw - same}")
     print(f"[PHỄU] Gộp trùng khác nguồn : -{cross} -> còn {len(df)}")
+    same_src = df[(df.n_duplicates > 0) & ~df.sources_merged.str.contains(r"\|")]
+    print("nhóm gộp cùng nguồn:", len(same_src), "| số dòng bị bỏ:", same_src.n_duplicates.sum())
+    print(df.n_duplicates.value_counts().sort_index().head(10))
+    print(df.nlargest(20, "n_duplicates")[["job_title", "company_name", "city", "n_duplicates", "sources_merged"]])
 
     # 2b Điền expertise_category còn thiếu (sau dedupe)
     # Thống kê số JD thiếu nhãn sau khi gộp trùng

@@ -3,4 +3,3 @@ __pycache__/
 .venv/
 .vscode/
 .streamlit/secrets.toml
-data_private/
