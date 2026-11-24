@@ -1,20 +1,22 @@
-# Phân tích Kỹ năng IT từ Tin tuyển dụng
+# IT Job Market & Skill Demand Analysis
 
-## Mô tả đề tài
-Dự án phân tích dữ liệu tuyển dụng ngành IT nhằm xác định cấu trúc kỹ năng, xu hướng công nghệ và nhu cầu thị trường.
+## Overview
+This project analyzes IT recruitment data in Vietnam to uncover skill structures, emerging technology trends, and regional talent demands. Through a modular data pipeline and an interactive dashboard, it transforms raw job postings into statistical insights across core technical roles.
 
-## Các câu hỏi nghiên cứu (RQ)
-- **RQ1:** Phân tích tỷ lệ phủ và các tổ hợp kĩ năng của 5 ngành cốt lõi
-- **RQ2:** Phân tích mật độ của kĩ năng AI/LLM, Cloud/DevOps, Ngoại ngữ (Anh, Pháp, Nhật)
-- **RQ3:** Phân tích độ rộng và phức tạp của kĩ năng của 5 ngành cốt lõi.
-- **RQ4:** Phân tích thành phố tập trung nhân sự bậc cao.
+## Key Features
+- **Core Stack & Co-occurrence (RQ1):** Evaluates skill coverage rates and common technology combinations across 5 core IT roles.
+- **Emerging Tech & Language Density (RQ2):** Quantifies market demand for AI/LLM, Cloud/DevOps, and foreign language requirements (English, French, Japanese).
+- **Skill Breadth & Complexity (RQ3):** Measures role-specific skill diversity and technical depth using non-parametric statistical testing.
+- **Senior Talent Distribution (RQ4):** Identifies geographic hubs with the highest concentration of senior-level IT positions.
+- **End-to-End Pipeline & Dashboard:** Automates preprocessing, taxonomy mapping, statistical analysis, and interactive visualization.
 
-## Sơ đồ Pipeline
-clean_jobs.py → build_skill_taxonomy.py → run_all.py → app.py
+## Tech Stack
+- **Data Processing & Analysis:** Python, Pandas, NumPy, SciPy
+- **Visualization & Dashboard:** Streamlit, Plotly, Matplotlib, Seaborn
+- **Pipeline Architecture:** `clean_jobs.py` → `build_skill_taxonomy.py` → `run_all.py` → `app.py`
 
-
-## Hướng dẫn sử dụng
-
-### 1. Cài đặt môi trường
-```bash
-pip install -r requirements.txt
+## Installation
+1. Clone the repository:
+   ```bash
+   git clone [https://github.com/Uoe88/](https://github.com/Uoe88/)<your-repo-name>.git
+   cd <your-repo-name>
