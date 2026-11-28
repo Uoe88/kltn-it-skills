@@ -40,8 +40,8 @@ def wilson_ci(k, n, z=1.96):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--input", default="jd_skill_binary.xlsx")
-    ap.add_argument("--outdir", default="rq4_out")
+    ap.add_argument("--input", default="data/derived/jd_skill_binary.csv")
+    ap.add_argument("--outdir", default="results/rq4_out")
     ap.add_argument("--min-n", type=int, default=30, help="thành phố cần ít nhất bấy nhiêu job (đã biết level) mới vào bảng xếp hạng chính")
     ap.add_argument("--top-n", type=int, default=10, help="số thành phố hiển thị trong report")
     a = ap.parse_args()

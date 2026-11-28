@@ -1,7 +1,7 @@
 ﻿role,level,metric,n_jobs,cell_n_small,mean,median,q1,q3,ci_low,ci_high,trend_n,trend_rho,trend_ci_low,trend_ci_high,trend_p_holm
 Backend,TẤT CẢ,n_hard_skills_dedup,138,False,9.283,8.0,5.0,12.75,,,138.0,-0.036,-0.187,0.123,1.0
 Backend,TẤT CẢ,n_hard_skills,138,False,9.761,8.0,5.0,13.0,,,138.0,-0.029,-0.206,0.137,1.0
-Backend,TẤT CẢ,n_skill_groups,138,False,5.188,5.0,4.0,6.0,,,138.0,0.043,-0.119,0.224,1.0
+Backend,TẤT CẢ,n_skill_groups,138,False,5.246,5.0,4.0,6.0,,,138.0,0.043,-0.126,0.228,1.0
 Backend,TẤT CẢ,n_rare_skills,138,False,0.986,0.0,0.0,1.0,,,138.0,-0.114,-0.26,0.076,0.2401
 Backend,TẤT CẢ,has_rare_skill,138,False,0.464,,,,0.383,0.547,138.0,-0.099,-0.263,0.059,0.4499
 Backend,TẤT CẢ,n_hard_manual,138,False,1.391,1.0,0.0,2.0,,,138.0,0.125,-0.039,0.305,0.4307
@@ -9,7 +9,7 @@ Backend,TẤT CẢ,has_hard_manual,138,False,0.659,,,,0.577,0.733,138.0,0.169,0.
 Backend,TẤT CẢ,n_tail_skills,138,False,1.014,1.0,0.0,1.75,,,138.0,-0.047,-0.206,0.112,1.0
 Backend,Entry,n_hard_skills_dedup,17,False,9.353,7.0,3.0,15.0,,,,,,,
 Backend,Entry,n_hard_skills,17,False,9.765,7.0,3.0,15.0,,,,,,,
-Backend,Entry,n_skill_groups,17,False,4.824,5.0,3.0,7.0,,,,,,,
+Backend,Entry,n_skill_groups,17,False,4.882,5.0,3.0,7.0,,,,,,,
 Backend,Entry,n_rare_skills,17,False,1.059,1.0,0.0,1.0,,,,,,,
 Backend,Entry,has_rare_skill,17,False,0.529,,,,0.31,0.738,,,,,
 Backend,Entry,n_hard_manual,17,False,0.941,0.0,0.0,1.0,,,,,,,
@@ -17,7 +17,7 @@ Backend,Entry,has_hard_manual,17,False,0.412,,,,0.216,0.64,,,,,
 Backend,Entry,n_tail_skills,17,False,1.059,1.0,0.0,1.0,,,,,,,
 Backend,Middle,n_hard_skills_dedup,28,False,10.714,8.5,6.0,13.0,,,,,,,
 Backend,Middle,n_hard_skills,28,False,11.286,8.5,6.75,13.0,,,,,,,
-Backend,Middle,n_skill_groups,28,False,5.357,5.0,4.0,6.0,,,,,,,
+Backend,Middle,n_skill_groups,28,False,5.393,5.0,4.0,6.0,,,,,,,
 Backend,Middle,n_rare_skills,28,False,1.464,0.0,0.0,1.0,,,,,,,
 Backend,Middle,has_rare_skill,28,False,0.464,,,,0.295,0.642,,,,,
 Backend,Middle,n_hard_manual,28,False,1.5,1.0,0.0,3.0,,,,,,,
@@ -25,7 +25,7 @@ Backend,Middle,has_hard_manual,28,False,0.679,,,,0.493,0.821,,,,,
 Backend,Middle,n_tail_skills,28,False,1.286,1.0,0.0,2.0,,,,,,,
 Backend,Senior,n_hard_skills_dedup,70,False,8.8,7.0,5.0,12.0,,,,,,,
 Backend,Senior,n_hard_skills,70,False,9.243,8.0,5.0,13.0,,,,,,,
-Backend,Senior,n_skill_groups,70,False,5.143,5.0,4.0,6.0,,,,,,,
+Backend,Senior,n_skill_groups,70,False,5.214,5.0,4.0,6.0,,,,,,,
 Backend,Senior,n_rare_skills,70,False,0.957,0.5,0.0,1.0,,,,,,,
 Backend,Senior,has_rare_skill,70,False,0.5,,,,0.386,0.614,,,,,
 Backend,Senior,n_hard_manual,70,False,1.371,1.0,0.0,2.0,,,,,,,
@@ -33,7 +33,7 @@ Backend,Senior,has_hard_manual,70,False,0.671,,,,0.555,0.77,,,,,
 Backend,Senior,n_tail_skills,70,False,0.986,1.0,0.0,2.0,,,,,,,
 Backend,Lead+,n_hard_skills_dedup,23,False,8.957,9.0,5.5,11.0,,,,,,,
 Backend,Lead+,n_hard_skills,23,False,9.478,10.0,6.0,11.5,,,,,,,
-Backend,Lead+,n_skill_groups,23,False,5.391,5.0,4.5,6.0,,,,,,,
+Backend,Lead+,n_skill_groups,23,False,5.435,5.0,4.5,6.0,,,,,,,
 Backend,Lead+,n_rare_skills,23,False,0.435,0.0,0.0,1.0,,,,,,,
 Backend,Lead+,has_rare_skill,23,False,0.304,,,,0.156,0.509,,,,,
 Backend,Lead+,n_hard_manual,23,False,1.652,1.0,1.0,3.0,,,,,,,
@@ -81,7 +81,7 @@ Frontend,Lead+,has_hard_manual,2,True,0.5,,,,0.095,0.905,,,,,
 Frontend,Lead+,n_tail_skills,2,True,1.5,1.5,1.25,1.75,,,,,,,
 Data Engineer,TẤT CẢ,n_hard_skills_dedup,173,False,8.948,9.0,5.0,12.0,,,173.0,-0.029,-0.186,0.129,1.0
 Data Engineer,TẤT CẢ,n_hard_skills,173,False,9.474,9.0,5.0,14.0,,,173.0,-0.043,-0.197,0.118,1.0
-Data Engineer,TẤT CẢ,n_skill_groups,173,False,4.52,4.0,3.0,6.0,,,173.0,0.027,-0.108,0.164,1.0
+Data Engineer,TẤT CẢ,n_skill_groups,173,False,4.578,4.0,3.0,6.0,,,173.0,0.051,-0.086,0.195,1.0
 Data Engineer,TẤT CẢ,n_rare_skills,173,False,0.688,0.0,0.0,1.0,,,173.0,0.335,0.193,0.461,0.0
 Data Engineer,TẤT CẢ,has_rare_skill,173,False,0.428,,,,0.356,0.502,173.0,0.33,0.19,0.467,0.0
 Data Engineer,TẤT CẢ,n_hard_manual,173,False,2.133,2.0,0.0,4.0,,,173.0,0.076,-0.073,0.244,0.6458
@@ -105,7 +105,7 @@ Data Engineer,Middle,has_hard_manual,10,True,0.6,,,,0.313,0.832,,,,,
 Data Engineer,Middle,n_tail_skills,10,True,0.2,0.0,0.0,0.0,,,,,,,
 Data Engineer,Senior,n_hard_skills_dedup,103,False,9.272,9.0,6.0,12.5,,,,,,,
 Data Engineer,Senior,n_hard_skills,103,False,9.835,10.0,6.0,14.0,,,,,,,
-Data Engineer,Senior,n_skill_groups,103,False,4.728,5.0,3.5,6.0,,,,,,,
+Data Engineer,Senior,n_skill_groups,103,False,4.786,5.0,3.5,6.0,,,,,,,
 Data Engineer,Senior,n_rare_skills,103,False,0.718,0.0,0.0,1.0,,,,,,,
 Data Engineer,Senior,has_rare_skill,103,False,0.456,,,,0.363,0.552,,,,,
 Data Engineer,Senior,n_hard_manual,103,False,2.233,2.0,1.0,4.0,,,,,,,
@@ -113,7 +113,7 @@ Data Engineer,Senior,has_hard_manual,103,False,0.757,,,,0.666,0.83,,,,,
 Data Engineer,Senior,n_tail_skills,103,False,0.456,0.0,0.0,1.0,,,,,,,
 Data Engineer,Lead+,n_hard_skills_dedup,22,False,7.682,7.0,4.25,9.75,,,,,,,
 Data Engineer,Lead+,n_hard_skills,22,False,7.864,7.0,4.25,11.5,,,,,,,
-Data Engineer,Lead+,n_skill_groups,22,False,4.091,4.0,3.25,5.0,,,,,,,
+Data Engineer,Lead+,n_skill_groups,22,False,4.273,4.0,3.25,5.75,,,,,,,
 Data Engineer,Lead+,n_rare_skills,22,False,1.318,1.0,1.0,2.0,,,,,,,
 Data Engineer,Lead+,has_rare_skill,22,False,0.773,,,,0.566,0.899,,,,,
 Data Engineer,Lead+,n_hard_manual,22,False,2.136,1.5,1.0,3.75,,,,,,,
@@ -121,7 +121,7 @@ Data Engineer,Lead+,has_hard_manual,22,False,0.818,,,,0.615,0.927,,,,,
 Data Engineer,Lead+,n_tail_skills,22,False,0.273,0.0,0.0,0.75,,,,,,,
 Data Scientist,TẤT CẢ,n_hard_skills_dedup,92,False,7.391,6.0,4.0,10.0,,,92.0,-0.048,-0.236,0.139,1.0
 Data Scientist,TẤT CẢ,n_hard_skills,92,False,7.5,6.0,4.0,10.25,,,92.0,-0.037,-0.227,0.184,1.0
-Data Scientist,TẤT CẢ,n_skill_groups,92,False,4.109,4.0,3.0,6.0,,,92.0,0.033,-0.164,0.214,1.0
+Data Scientist,TẤT CẢ,n_skill_groups,92,False,4.326,4.0,3.0,6.0,,,92.0,0.045,-0.166,0.23,1.0
 Data Scientist,TẤT CẢ,n_rare_skills,92,False,0.37,0.0,0.0,1.0,,,92.0,0.163,-0.017,0.332,0.2401
 Data Scientist,TẤT CẢ,has_rare_skill,92,False,0.272,,,,0.191,0.37,92.0,0.151,-0.081,0.345,0.4499
 Data Scientist,TẤT CẢ,n_hard_manual,92,False,1.152,1.0,0.0,2.0,,,92.0,0.048,-0.183,0.262,0.6491
@@ -129,7 +129,7 @@ Data Scientist,TẤT CẢ,has_hard_manual,92,False,0.587,,,,0.485,0.682,92.0,0.0
 Data Scientist,TẤT CẢ,n_tail_skills,92,False,0.293,0.0,0.0,1.0,,,92.0,0.174,-0.022,0.362,0.4844
 Data Scientist,Entry,n_hard_skills_dedup,24,False,7.208,6.5,3.0,9.25,,,,,,,
 Data Scientist,Entry,n_hard_skills,24,False,7.208,6.5,3.0,9.25,,,,,,,
-Data Scientist,Entry,n_skill_groups,24,False,3.958,4.0,2.0,6.0,,,,,,,
+Data Scientist,Entry,n_skill_groups,24,False,4.125,4.0,3.0,6.0,,,,,,,
 Data Scientist,Entry,n_rare_skills,24,False,0.125,0.0,0.0,0.0,,,,,,,
 Data Scientist,Entry,has_rare_skill,24,False,0.125,,,,0.043,0.31,,,,,
 Data Scientist,Entry,n_hard_manual,24,False,0.958,1.0,0.0,2.0,,,,,,,
@@ -145,7 +145,7 @@ Data Scientist,Middle,has_hard_manual,6,True,0.833,,,,0.436,0.97,,,,,
 Data Scientist,Middle,n_tail_skills,6,True,0.5,0.5,0.0,1.0,,,,,,,
 Data Scientist,Senior,n_hard_skills_dedup,51,False,7.118,6.0,4.0,9.0,,,,,,,
 Data Scientist,Senior,n_hard_skills,51,False,7.275,6.0,4.0,9.5,,,,,,,
-Data Scientist,Senior,n_skill_groups,51,False,3.941,4.0,3.0,5.0,,,,,,,
+Data Scientist,Senior,n_skill_groups,51,False,4.235,4.0,3.0,5.0,,,,,,,
 Data Scientist,Senior,n_rare_skills,51,False,0.412,0.0,0.0,0.5,,,,,,,
 Data Scientist,Senior,has_rare_skill,51,False,0.255,,,,0.155,0.389,,,,,
 Data Scientist,Senior,n_hard_manual,51,False,1.039,1.0,0.0,2.0,,,,,,,
@@ -153,7 +153,7 @@ Data Scientist,Senior,has_hard_manual,51,False,0.549,,,,0.414,0.677,,,,,
 Data Scientist,Senior,n_tail_skills,51,False,0.314,0.0,0.0,0.5,,,,,,,
 Data Scientist,Lead+,n_hard_skills_dedup,11,True,7.0,6.0,4.0,10.0,,,,,,,
 Data Scientist,Lead+,n_hard_skills,11,True,7.182,6.0,4.0,10.0,,,,,,,
-Data Scientist,Lead+,n_skill_groups,11,True,4.545,5.0,3.5,6.0,,,,,,,
+Data Scientist,Lead+,n_skill_groups,11,True,4.636,5.0,3.5,6.0,,,,,,,
 Data Scientist,Lead+,n_rare_skills,11,True,0.545,0.0,0.0,1.0,,,,,,,
 Data Scientist,Lead+,has_rare_skill,11,True,0.455,,,,0.213,0.72,,,,,
 Data Scientist,Lead+,n_hard_manual,11,True,1.545,1.0,0.5,2.5,,,,,,,
@@ -161,7 +161,7 @@ Data Scientist,Lead+,has_hard_manual,11,True,0.727,,,,0.434,0.903,,,,,
 Data Scientist,Lead+,n_tail_skills,11,True,0.455,0.0,0.0,1.0,,,,,,,
 AI Engineer,TẤT CẢ,n_hard_skills_dedup,205,False,5.737,5.0,3.0,7.0,,,205.0,0.005,-0.131,0.127,1.0
 AI Engineer,TẤT CẢ,n_hard_skills,205,False,5.854,5.0,3.0,7.0,,,205.0,0.001,-0.13,0.141,1.0
-AI Engineer,TẤT CẢ,n_skill_groups,205,False,3.502,3.0,2.0,4.0,,,205.0,0.09,-0.044,0.231,1.0
+AI Engineer,TẤT CẢ,n_skill_groups,205,False,3.654,3.0,2.0,5.0,,,205.0,0.098,-0.036,0.243,0.8041
 AI Engineer,TẤT CẢ,n_rare_skills,205,False,1.083,1.0,0.0,2.0,,,205.0,0.143,0.004,0.276,0.125
 AI Engineer,TẤT CẢ,has_rare_skill,205,False,0.532,,,,0.463,0.599,205.0,0.086,-0.058,0.218,0.4499
 AI Engineer,TẤT CẢ,n_hard_manual,205,False,0.8,0.0,0.0,1.0,,,205.0,0.131,-0.02,0.258,0.3047
@@ -169,7 +169,7 @@ AI Engineer,TẤT CẢ,has_hard_manual,205,False,0.473,,,,0.406,0.541,205.0,0.14
 AI Engineer,TẤT CẢ,n_tail_skills,205,False,0.576,0.0,0.0,1.0,,,205.0,0.066,-0.065,0.191,1.0
 AI Engineer,Entry,n_hard_skills_dedup,66,False,5.333,5.0,3.0,7.0,,,,,,,
 AI Engineer,Entry,n_hard_skills,66,False,5.424,5.0,3.0,7.0,,,,,,,
-AI Engineer,Entry,n_skill_groups,66,False,3.227,3.0,2.0,4.0,,,,,,,
+AI Engineer,Entry,n_skill_groups,66,False,3.409,3.0,2.0,4.0,,,,,,,
 AI Engineer,Entry,n_rare_skills,66,False,0.697,0.0,0.0,1.0,,,,,,,
 AI Engineer,Entry,has_rare_skill,66,False,0.47,,,,0.354,0.588,,,,,
 AI Engineer,Entry,n_hard_manual,66,False,0.561,0.0,0.0,1.0,,,,,,,
@@ -177,7 +177,7 @@ AI Engineer,Entry,has_hard_manual,66,False,0.348,,,,0.245,0.469,,,,,
 AI Engineer,Entry,n_tail_skills,66,False,0.439,0.0,0.0,1.0,,,,,,,
 AI Engineer,Middle,n_hard_skills_dedup,16,False,6.875,7.0,3.75,8.25,,,,,,,
 AI Engineer,Middle,n_hard_skills,16,False,7.125,7.0,3.75,8.5,,,,,,,
-AI Engineer,Middle,n_skill_groups,16,False,4.0,4.0,2.75,5.0,,,,,,,
+AI Engineer,Middle,n_skill_groups,16,False,4.062,4.0,3.0,5.0,,,,,,,
 AI Engineer,Middle,n_rare_skills,16,False,1.625,1.0,0.0,1.5,,,,,,,
 AI Engineer,Middle,has_rare_skill,16,False,0.625,,,,0.386,0.815,,,,,
 AI Engineer,Middle,n_hard_manual,16,False,0.938,1.0,0.0,1.25,,,,,,,
@@ -185,7 +185,7 @@ AI Engineer,Middle,has_hard_manual,16,False,0.625,,,,0.386,0.815,,,,,
 AI Engineer,Middle,n_tail_skills,16,False,1.062,1.0,0.75,2.0,,,,,,,
 AI Engineer,Senior,n_hard_skills_dedup,98,False,5.673,5.0,3.0,7.0,,,,,,,
 AI Engineer,Senior,n_hard_skills,98,False,5.816,5.0,3.0,7.0,,,,,,,
-AI Engineer,Senior,n_skill_groups,98,False,3.531,3.5,2.0,5.0,,,,,,,
+AI Engineer,Senior,n_skill_groups,98,False,3.673,4.0,2.25,5.0,,,,,,,
 AI Engineer,Senior,n_rare_skills,98,False,1.133,1.0,0.0,2.0,,,,,,,
 AI Engineer,Senior,has_rare_skill,98,False,0.531,,,,0.433,0.626,,,,,
 AI Engineer,Senior,n_hard_manual,98,False,0.847,1.0,0.0,1.0,,,,,,,
@@ -193,7 +193,7 @@ AI Engineer,Senior,has_hard_manual,98,False,0.51,,,,0.413,0.607,,,,,
 AI Engineer,Senior,n_tail_skills,98,False,0.541,0.0,0.0,1.0,,,,,,,
 AI Engineer,Lead+,n_hard_skills_dedup,25,False,6.32,4.0,3.0,6.0,,,,,,,
 AI Engineer,Lead+,n_hard_skills,25,False,6.32,4.0,3.0,6.0,,,,,,,
-AI Engineer,Lead+,n_skill_groups,25,False,3.8,3.0,3.0,5.0,,,,,,,
+AI Engineer,Lead+,n_skill_groups,25,False,3.96,3.0,3.0,5.0,,,,,,,
 AI Engineer,Lead+,n_rare_skills,25,False,1.56,1.0,0.0,2.0,,,,,,,
 AI Engineer,Lead+,has_rare_skill,25,False,0.64,,,,0.445,0.798,,,,,
 AI Engineer,Lead+,n_hard_manual,25,False,1.16,1.0,0.0,1.0,,,,,,,

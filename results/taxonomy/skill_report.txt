@@ -1,0 +1,235 @@
+Job có skills_raw: 2635/2661
+Token: mapped(tổng lượt) 22482, noise 1101, tag Fresher/Intern đã bỏ 91, CHƯA map 262 lượt / 157 token khác nhau
+
+Độ phủ HARD skill theo số cột giữ lại (xếp theo tần suất):
+    N  min_jobs  %mentions  %jobs>=5 skill  %jobs>=8 skill
+   30       164      51.3%           36.2%           14.4%
+   50       111      64.4%           48.3%           21.6%
+   80        71      77.4%           56.7%           29.3%
+  100        52      83.3%           60.5%           31.8%
+  120        39      87.6%           63.1%           34.3%
+  150        26      92.1%           66.3%           36.5%
+  200        13      96.8%           69.1%           38.6%
+df >= 5%  -> 40 hard, 9 soft
+df >= 2%  -> 98 hard, 11 soft
+df >= 1%  -> 149 hard, 12 soft
+df >= 0.5%  -> 197 hard, 14 soft
+
+in_binary: 141 hard (103 qua quy tắc (a) global >= 50 job, 140 qua quy tắc (b) role_core, 100 đạt CẢ HAI) + 2 ngoại ngữ (>= 25 job) + skill_cert_security (gộp 4 chứng chỉ)
+Trong đó 'định danh nhóm nghề' (is_role_defining=True, tức đạt role_core ở >=1 nhóm): 140/302 hard skill trong toàn bộ taxonomy, 140/141 skill trong binary.
+
+=== Cơ cấu nhóm nghề trong dữ liệu (job có skills_raw) -- minh họa vì sao ngưỡng global (a) phụ thuộc cơ cấu này ===
+Nhóm nghề càng chiếm tỷ trọng lớn, skill của nhóm đó càng dễ đạt ngưỡng --min-jobs dù không đặc trưng cho nhóm; nhóm nhỏ (vd Data Scientist, Business Analyst) gần như CHỈ vào được binary nhờ role_core, không nhờ global.
+  Fullstack          n= 298  (11.3% tổng job có skills_raw)
+  AI Engineer        n= 290  (11.0% tổng job có skills_raw)
+  DevOps/SRE         n= 285  (10.8% tổng job có skills_raw)
+  Security           n= 233  ( 8.8% tổng job có skills_raw)
+  Backend            n= 230  ( 8.7% tổng job có skills_raw)
+  Architect          n= 208  ( 7.9% tổng job có skills_raw)
+  Data Analyst       n= 208  ( 7.9% tổng job có skills_raw)
+  Data Engineer      n= 202  ( 7.7% tổng job có skills_raw)
+  PM/BA              n= 172  ( 6.5% tổng job có skills_raw)
+  Mobile             n= 147  ( 5.6% tổng job có skills_raw)
+  QA/Tester          n= 130  ( 4.9% tổng job có skills_raw)
+  Frontend           n= 119  ( 4.5% tổng job có skills_raw)
+  Data Scientist     n= 111  ( 4.2% tổng job có skills_raw)
+
+=== Skill 'định danh' từng nhóm nghề (role_core, top theo lift) -- đây là core stack thật sự, khác với skill chung ===
+
+Fullstack (n=298 job):
+    Vue                      lift= 11.65  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Angular                  lift= 10.50  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Node.js                  lift=  7.93  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    React                    lift=  7.27  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Next.js                  lift=  7.02  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    TypeScript               lift=  6.45  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Cursor                   lift=  5.76  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    HTML                     lift=  5.48  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    CSS                      lift=  5.25  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    .NET                     lift=  5.22  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+
+AI Engineer (n=290 job):
+    RAG                      lift= 30.97  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Computer Vision          lift= 28.28  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Generative AI            lift= 24.24  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    LLM                      lift= 19.54  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    NLP                      lift= 19.32  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    PyTorch                  lift= 13.96  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Deep Learning            lift= 11.11  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    TensorFlow               lift=  9.20  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Artificial Intelligence  lift=  8.60  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    MLOps                    lift=  8.08  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+
+DevOps/SRE (n=285 job):
+    ArgoCD                   lift= 57.67  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    Helm                     lift= 42.22  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    Ansible                  lift= 26.88  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Prometheus               lift= 20.42  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    DevOps                   lift= 19.87  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Bash/Shell               lift= 17.39  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    ELK                      lift= 16.91  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Grafana                  lift= 16.19  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Terraform                lift= 13.48  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    GitLab CI                lift= 13.39  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+
+Security (n=233 job):
+    OSCP                     lift=999.00  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    CISM                     lift=999.00  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    CEH                      lift=999.00  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    CISSP                    lift=360.52  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    IDS/IPS                  lift=319.31  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    NIST                     lift=257.51  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    SIEM                     lift=129.79  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    WAF                      lift= 89.27  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    Penetration Testing      lift= 64.09  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    SOC                      lift= 42.14  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+
+Backend (n=230 job):
+    C#                       lift= 10.07  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Message Queue            lift=  9.50  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    Spring Boot              lift=  8.66  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Spring                   lift=  7.98  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    .NET                     lift=  5.22  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    RabbitMQ                 lift=  4.75  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Redis                    lift=  4.43  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Microservices            lift=  4.30  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Event-Driven             lift=  4.23  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Java                     lift=  3.50  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+
+Data Analyst (n=208 job):
+    Excel                    lift= 36.72  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Tableau                  lift= 28.84  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Looker                   lift= 28.31  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    Power BI                 lift= 25.57  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    R                        lift= 10.66  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Data Analysis            lift=  9.54  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    Data Warehouse           lift=  5.59  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    BigQuery                 lift=  4.86  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    SQL                      lift=  3.27  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Machine Learning         lift=  3.02  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+
+Architect (n=208 job):
+    Event-Driven             lift=  6.68  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Software Architecture    lift=  4.63  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Microservices            lift=  3.62  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Node.js                  lift=  2.41  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    NoSQL                    lift=  2.39  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Spring                   lift=  2.30  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    GitHub Copilot           lift=  2.23  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Azure                    lift=  1.90  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Redis                    lift=  1.86  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Claude                   lift=  1.86  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+
+Data Engineer (n=202 job):
+    Databricks               lift= 33.43  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    Data Lake                lift= 28.08  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Redshift                 lift= 22.06  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    dbt                      lift= 21.98  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Hadoop                   lift= 21.06  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    Snowflake                lift= 16.96  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    ETL/ELT                  lift= 16.72  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Spark                    lift= 14.71  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Airflow                  lift= 14.00  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Flink                    lift= 13.64  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+
+PM/BA (n=172 job):
+    BPMN                     lift=200.31  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    Business Analysis        lift= 90.25  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    User Story               lift= 81.08  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    UML                      lift= 50.08  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    Project Management       lift= 36.90  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    ERP                      lift= 19.08  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    Scrum                    lift= 19.08  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Agile                    lift= 10.54  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Jira                     lift=  6.19  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+
+Mobile (n=147 job):
+    Jetpack Compose          lift=372.05  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    SwiftUI                  lift=202.94  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    Dart                     lift= 43.97  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    Swift                    lift= 29.80  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Kotlin                   lift= 27.48  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Android                  lift= 25.09  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    iOS                      lift= 22.20  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Firebase                 lift= 19.33  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    Flutter                  lift= 14.35  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    React Native             lift= 13.41  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+
+QA/Tester (n=130 job):
+    Automation Testing       lift=109.75  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Software Testing         lift=107.42  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Postman                  lift= 32.58  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    Cypress                  lift= 29.95  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    Selenium                 lift= 23.10  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    Playwright               lift= 19.25  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    Jira                     lift=  5.64  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    REST API                 lift=  3.66  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Agile                    lift=  2.13  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Android                  lift=  1.53  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+
+Frontend (n=119 job):
+    Bootstrap                lift= 31.69  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    CSS                      lift= 20.54  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    HTML                     lift= 18.14  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Jest                     lift= 17.61  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    Redux                    lift= 16.53  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    Figma                    lift= 11.83  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    JavaScript               lift=  7.90  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    GraphQL                  lift=  6.71  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Angular                  lift=  6.21  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Next.js                  lift=  5.95  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+
+Data Scientist (n=111 job):
+    NumPy                    lift= 51.93  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    scikit-learn             lift= 46.78  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    Data Science             lift= 45.44  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    Pandas                   lift= 23.63  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    MLflow                   lift= 22.72  [CHỈ vào binary nhờ role_core -- đặc trưng riêng của nhóm này]
+    Deep Learning            lift= 15.15  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    TensorFlow               lift= 14.50  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    MLOps                    lift= 13.19  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    PyTorch                  lift= 11.94  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+    R                        lift= 11.49  [CŨNG vào binary qua global -- skill phổ biến, không chỉ đặc trưng nhóm]
+
+=== Ghi chú rà soát: nhóm 'Security' có thể cần tách nhóm con trước khi diễn giải role_core ===
+Security gộp nhiều mảng khác nhau (SOC/vận hành, pentest/tấn công, GRC/tuân thủ, cloud security...). Danh sách dưới đây là các skill đạt role_core cho Security, kèm subgroup trong taxonomy -- nếu subgroup trải rộng (không dồn vào 1-2 subgroup), nên cân nhắc tách Security thành các nhóm con này rồi chạy lại role_core riêng cho từng nhóm con, thay vì gộp chung 1 nhóm 'Security' lớn:
+  Subgroup 'AppSec': DevSecOps, OWASP
+  Subgroup 'Certification': CISSP, CEH, OSCP, CISM
+  Subgroup 'Compliance/GRC': ISO 27001, PCI DSS, NIST
+  Subgroup 'Offensive': Penetration Testing
+  Subgroup 'Programming Language': Bash/Shell, PowerShell
+  Subgroup 'SOC/Defensive': Cybersecurity, SIEM, SOC, IDS/IPS, WAF, DLP
+
+Ngoại ngữ có cột riêng (>= 25 job): English(918), Japanese(82)
+Ngoại ngữ dưới ngưỡng, không vào binary: Chinese(19), French(13), Korean(6), German(18), Spanish(2), Portuguese(1), Arabic(1)
+
+Ngoại ngữ theo nhóm nghề (số job / tổng job của nhóm, từ JD text):
+  Fullstack       n= 298  English=129  Japanese=16  Chinese=1  French=3  Korean=1  German=3  Spanish=0  Portuguese=0  Arabic=0  >=1_ngoai_ngu=137
+  AI Engineer     n= 293  English=94  Japanese=3  Chinese=0  French=1  Korean=1  German=2  Spanish=1  Portuguese=0  Arabic=0  >=1_ngoai_ngu=97
+  DevOps/SRE      n= 285  English=99  Japanese=8  Chinese=1  French=0  Korean=0  German=4  Spanish=0  Portuguese=0  Arabic=0  >=1_ngoai_ngu=101
+  Security        n= 233  English=84  Japanese=6  Chinese=6  French=1  Korean=1  German=1  Spanish=0  Portuguese=0  Arabic=1  >=1_ngoai_ngu=85
+  Backend         n= 230  English=53  Japanese=9  Chinese=3  French=4  Korean=1  German=0  Spanish=0  Portuguese=0  Arabic=0  >=1_ngoai_ngu=62
+  Data Analyst    n= 214  English=74  Japanese=4  Chinese=0  French=0  Korean=0  German=0  Spanish=1  Portuguese=1  Arabic=0  >=1_ngoai_ngu=76
+  Architect       n= 209  English=87  Japanese=8  Chinese=2  French=0  Korean=0  German=2  Spanish=0  Portuguese=0  Arabic=0  >=1_ngoai_ngu=90
+  Data Engineer   n= 208  English=85  Japanese=5  Chinese=0  French=0  Korean=0  German=1  Spanish=0  Portuguese=0  Arabic=0  >=1_ngoai_ngu=86
+  PM/BA           n= 181  English=58  Japanese=7  Chinese=2  French=0  Korean=0  German=1  Spanish=0  Portuguese=0  Arabic=0  >=1_ngoai_ngu=64
+  Mobile          n= 147  English=60  Japanese=4  Chinese=3  French=1  Korean=1  German=0  Spanish=0  Portuguese=0  Arabic=0  >=1_ngoai_ngu=64
+  QA/Tester       n= 130  English=18  Japanese=5  Chinese=1  French=2  Korean=1  German=1  Spanish=0  Portuguese=0  Arabic=0  >=1_ngoai_ngu=25
+  Frontend        n= 119  English=42  Japanese=7  Chinese=0  French=1  Korean=0  German=2  Spanish=0  Portuguese=0  Arabic=0  >=1_ngoai_ngu=47
+  Data Scientist  n= 112  English=35  Japanese=0  Chinese=0  French=0  Korean=0  German=1  Spanish=0  Portuguese=0  Arabic=0  >=1_ngoai_ngu=36
+
+Soft skill (từ JD text) - % job theo nguồn:
+  English                  all= 34.5%  ITviec= 15.9%  LinkedIn= 50.4%  XomJobs= 44.8%  TopCV= 18.2%
+  Communication            all=23.56%  ITviec=  7.7%  LinkedIn= 35.3%  XomJobs= 34.9%  TopCV=  9.1%
+  Problem Solving          all=20.29%  ITviec=  7.3%  LinkedIn= 29.8%  XomJobs= 29.8%  TopCV=  0.0%
+  Leadership               all=17.55%  ITviec= 14.4%  LinkedIn= 24.1%  XomJobs= 14.0%  TopCV= 18.2%
+  Team Management          all= 9.51%  ITviec=  8.2%  LinkedIn= 12.3%  XomJobs=  8.2%  TopCV=  0.0%
+  Critical Thinking        all= 9.39%  ITviec=  4.2%  LinkedIn=  9.1%  XomJobs= 18.5%  TopCV= 18.2%
+  Teamwork                 all= 7.74%  ITviec=  3.3%  LinkedIn= 12.8%  XomJobs=  8.3%  TopCV=  9.1%
+  Stakeholder Management   all= 5.86%  ITviec=  3.7%  LinkedIn=  6.4%  XomJobs=  8.6%  TopCV= 18.2%
+  Attention to Detail      all= 5.67%  ITviec=  2.7%  LinkedIn=  5.4%  XomJobs= 11.2%  TopCV=  0.0%
+  Adaptability             all= 4.28%  ITviec=  2.1%  LinkedIn=  6.0%  XomJobs=  5.7%  TopCV=  9.1%
+
+(Xem thêm cột df_<nguồn>_pct trong skill_taxonomy.csv: hard skill lệch nguồn thường do cơ cấu vị trí (Xóm Jobs chủ yếu Data/AI), không phải lỗi trích xuất.)
+
+Top 25 token chưa map: Splunk(22), JSON(8), Prisma(4), Windows(4), SAS(4), Svelte(3), SQLAlchemy(3), pnpm(3), ActiveMQ(3), COBOL(3), Cloud Migration Consulting(3), Blazor(3), TestRail(3), ServiceNow(3), Microsoft Dynamics 365(3), IT Audit(3), Risk Assessment / BCP(3), Sharepoint(3), AUTOSAR(3), Technical Writing(3), GA4(3), Appsflyer(3), Streamlit(3), Gin(2), Notion(2)

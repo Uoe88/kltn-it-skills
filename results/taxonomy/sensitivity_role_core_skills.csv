@@ -1,0 +1,179 @@
+﻿canonical,n_cells,pct_cells,in_baseline,in_global,stability
+Cloud Computing,30,100.0,True,True,stable
+SQL,30,100.0,True,True,stable
+Ansible,30,100.0,True,True,stable
+SIEM,30,100.0,True,True,stable
+Computer Vision,30,100.0,True,True,stable
+GraphQL,30,100.0,True,True,stable
+Terraform,30,100.0,True,True,stable
+Looker,30,100.0,True,False,stable
+PyTorch,30,100.0,True,True,stable
+Prometheus,30,100.0,True,True,stable
+Node.js,30,100.0,True,True,stable
+TensorFlow,30,100.0,True,True,stable
+Jira,30,100.0,True,True,stable
+ISO 27001,30,100.0,True,True,stable
+Airflow,30,100.0,True,True,stable
+Spring Boot,30,100.0,True,True,stable
+MLOps,30,100.0,True,True,stable
+Android,30,100.0,True,True,stable
+RAG,30,100.0,True,True,stable
+React,30,100.0,True,True,stable
+Data Warehouse,30,100.0,True,True,stable
+Machine Learning,30,100.0,True,True,stable
+Scrum,30,100.0,True,True,stable
+Power BI,30,100.0,True,True,stable
+Artificial Intelligence,30,100.0,True,True,stable
+Bash/Shell,30,100.0,True,True,stable
+Microservices,30,100.0,True,True,stable
+Business Analysis,30,100.0,True,True,stable
+REST API,30,100.0,True,True,stable
+CSS,30,100.0,True,True,stable
+MySQL,30,100.0,True,True,stable
+Automation Testing,30,100.0,True,True,stable
+Kafka,30,100.0,True,True,stable
+Playwright,30,100.0,True,False,stable
+R,30,100.0,True,True,stable
+Software Testing,30,100.0,True,True,stable
+Pandas,30,100.0,True,True,stable
+Grafana,30,100.0,True,True,stable
+Project Management,30,100.0,True,True,stable
+React Native,30,100.0,True,True,stable
+dbt,30,100.0,True,True,stable
+CI/CD,30,100.0,True,True,stable
+.NET,30,100.0,True,True,stable
+Tableau,30,100.0,True,True,stable
+Java,30,100.0,True,True,stable
+NLP,30,100.0,True,True,stable
+Flutter,30,100.0,True,True,stable
+SOC,30,100.0,True,True,stable
+Next.js,30,100.0,True,True,stable
+Swift,30,100.0,True,True,stable
+Cybersecurity,30,100.0,True,True,stable
+Redis,30,100.0,True,True,stable
+MongoDB,30,100.0,True,True,stable
+iOS,30,100.0,True,True,stable
+Excel,30,100.0,True,True,stable
+ETL/ELT,30,100.0,True,True,stable
+Penetration Testing,30,100.0,True,True,stable
+Jenkins,30,100.0,True,True,stable
+CISSP,30,100.0,True,False,stable
+Snowflake,30,100.0,True,True,stable
+HTML,30,100.0,True,True,stable
+Spring,30,100.0,True,True,stable
+Spark,30,100.0,True,True,stable
+LLM,30,100.0,True,True,stable
+JavaScript,30,100.0,True,True,stable
+Kubernetes,30,100.0,True,True,stable
+Angular,30,100.0,True,True,stable
+Kotlin,30,100.0,True,True,stable
+Event-Driven,30,100.0,True,True,stable
+Agile,30,100.0,True,True,stable
+Vue,30,100.0,True,True,stable
+Deep Learning,30,100.0,True,True,stable
+GitLab,30,100.0,True,True,stable
+DevOps,30,100.0,True,True,stable
+Redux,30,100.0,True,False,stable
+Postman,30,100.0,True,False,stable
+Data Lake,30,100.0,True,True,stable
+PostgreSQL,30,100.0,True,True,stable
+scikit-learn,30,100.0,True,True,stable
+TypeScript,30,100.0,True,True,stable
+Hadoop,25,83.3,True,False,stable
+Claude,25,83.3,True,True,stable
+ERP,25,83.3,True,False,stable
+Cursor,25,83.3,True,True,stable
+GitHub Actions,25,83.3,True,True,stable
+OWASP,25,83.3,True,False,stable
+NumPy,25,83.3,True,False,stable
+BigQuery,25,83.3,True,True,stable
+IDS/IPS,25,83.3,True,False,stable
+SQL Server,25,83.3,True,True,stable
+Jetpack Compose,25,83.3,True,False,stable
+Selenium,25,83.3,True,False,stable
+Databricks,25,83.3,True,False,stable
+Bootstrap,25,83.3,True,False,stable
+GitHub Copilot,25,83.3,True,True,stable
+CEH,25,83.3,True,False,stable
+Software Architecture,25,83.3,True,True,stable
+Helm,25,83.3,True,False,stable
+GitLab CI,25,83.3,True,True,stable
+DevSecOps,25,83.3,True,True,stable
+ELK,25,83.3,True,True,stable
+Scala,25,83.3,True,True,stable
+ArgoCD,25,83.3,True,False,stable
+Linux,25,83.3,True,True,stable
+GitHub,24,80.0,True,True,stable
+Git,24,80.0,True,True,stable
+Docker,24,80.0,True,True,stable
+AWS,24,80.0,True,True,stable
+Python,24,80.0,True,True,stable
+RabbitMQ,20,66.7,True,True,borderline
+Generative AI,20,66.7,True,False,borderline
+Figma,20,66.7,True,False,borderline
+WAF,20,66.7,True,False,borderline
+OSCP,20,66.7,True,False,borderline
+Firebase,20,66.7,True,False,borderline
+Cypress,20,66.7,True,False,borderline
+PCI DSS,20,66.7,True,False,borderline
+MLflow,20,66.7,True,False,borderline
+NIST,20,66.7,True,False,borderline
+Redshift,20,66.7,True,False,borderline
+CISM,20,66.7,True,False,borderline
+C#,20,66.7,True,True,borderline
+Go,18,60.0,True,True,borderline
+NoSQL,16,53.3,True,True,borderline
+Data Science,15,50.0,True,False,borderline
+Oracle,15,50.0,True,True,borderline
+Message Queue,15,50.0,True,False,borderline
+User Story,15,50.0,True,False,borderline
+Data Analysis,15,50.0,True,False,borderline
+SwiftUI,15,50.0,True,False,borderline
+Flink,15,50.0,True,False,borderline
+UML,15,50.0,True,False,borderline
+PowerShell,15,50.0,True,True,borderline
+PHP,15,50.0,True,True,borderline
+DLP,15,50.0,True,False,borderline
+BPMN,15,50.0,True,False,borderline
+Jest,15,50.0,True,False,borderline
+Dart,15,50.0,True,False,borderline
+Azure,12,40.0,True,True,borderline
+GCP,12,40.0,True,True,borderline
+CRM,10,33.3,False,False,borderline
+Nginx,10,33.3,False,False,borderline
+FastAPI,10,33.3,False,True,borderline
+SRS,10,33.3,False,False,borderline
+WebSocket,10,33.3,False,False,borderline
+OOP,10,33.3,False,False,borderline
+Express,10,33.3,False,False,borderline
+Cloud Security,10,33.3,False,False,borderline
+SSO,10,33.3,False,False,borderline
+OAuth,10,33.3,False,True,borderline
+JWT,10,33.3,False,False,borderline
+Elasticsearch,10,33.3,False,True,borderline
+SAST,10,33.3,False,False,borderline
+Use Case,10,33.3,False,False,borderline
+BRD,10,33.3,False,False,borderline
+Confluence,10,33.3,False,False,borderline
+CompTIA,10,33.3,False,False,borderline
+Networking,10,33.3,False,False,borderline
+DAST,10,33.3,False,False,borderline
+Datadog,10,33.3,False,False,borderline
+ClickHouse,10,33.3,False,False,borderline
+Burp Suite,10,33.3,False,False,borderline
+Product Management,10,33.3,False,False,borderline
+NestJS,10,33.3,False,False,borderline
+gRPC,5,16.7,False,False,loose_only
+LangChain,5,16.7,False,False,loose_only
+Consulting,5,16.7,False,False,loose_only
+Ruby,5,16.7,False,True,loose_only
+Django,5,16.7,False,False,loose_only
+Laravel,5,16.7,False,False,loose_only
+System Administration,5,16.7,False,False,loose_only
+Hibernate/JPA,5,16.7,False,False,loose_only
+Ruby on Rails,5,16.7,False,False,loose_only
+SOC 2,5,16.7,False,False,loose_only
+OpenAI,5,16.7,False,False,loose_only
+OpenTelemetry,5,16.7,False,False,loose_only
+Serverless,5,16.7,False,False,loose_only
+C++,5,16.7,False,True,loose_only

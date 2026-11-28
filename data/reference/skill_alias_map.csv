@@ -10,7 +10,7 @@ ASP.Net,.NET,1,Backend Framework,hard
 A/B testing,A/B Testing,11,Data Analytics & BI,hard
 A/B test,A/B Testing,7,Data Analytics & BI,hard
 A/B Testing,A/B Testing,1,Data Analytics & BI,hard
-AWS,AWS,675,Cloud,hard
+AWS,AWS,676,Cloud,hard
 S3,AWS,63,Cloud,hard
 Lambda,AWS,49,Cloud,hard
 EC2,AWS,36,Cloud,hard
@@ -31,18 +31,18 @@ Airflow,Airflow,118,Data Engineering,hard
 Apache Airflow,Airflow,3,Data Engineering,hard
 Alibaba Cloud,Alibaba Cloud,5,Cloud,hard
 Android,Android,149,Mobile,hard
-Angular,Angular,109,Frontend,hard
-AngularJS,Angular,1,Frontend,hard
+Angular,Angular,109,Frontend Framework,hard
+AngularJS,Angular,1,Frontend Framework,hard
 Ansible,Ansible,81,DevOps & Infra,hard
 Appium,Appium,3,Testing/QA,hard
 Application Security,Application Security,10,Security,hard
 ArgoCD,ArgoCD,40,DevOps & Infra,hard
 AI,Artificial Intelligence,223,AI/ML,hard
 Automation Test,Automation Testing,67,Testing/QA,hard
-Azure,Azure,469,Cloud,hard
+Azure,Azure,470,Cloud,hard
 Synapse,Azure Synapse,4,Data Engineering,hard
-BPMN,BPMN,15,BA/PM & Product,hard
-BRD,BRD,13,BA/PM & Product,hard
+BPMN,BPMN,15,Business Analysis,hard
+BRD,BRD,13,Business Analysis,hard
 Bash,Bash/Shell,76,Programming Language,hard
 Bash Shell,Bash/Shell,5,Programming Language,hard
 bash,Bash/Shell,3,Programming Language,hard
@@ -54,45 +54,45 @@ Bitbucket,Bitbucket,14,Methodology & Tools,hard
 BitBucket,Bitbucket,2,Methodology & Tools,hard
 bitbucket,Bitbucket,1,Methodology & Tools,hard
 Blockchain,Blockchain,7,Other Tech,hard
-Bootstrap,Bootstrap,25,Frontend,hard
+Bootstrap,Bootstrap,25,Frontend Framework,hard
 Burp Suite,Burp Suite,12,Security,hard
 Burp suite,Burp Suite,1,Security,hard
-Business Analysis,Business Analysis,89,BA/PM & Product,hard
-requirement gathering,Business Analysis,3,BA/PM & Product,hard
-Requirement Analysis,Business Analysis,1,BA/PM & Product,hard
-Requirements elicitation,Business Analysis,1,BA/PM & Product,hard
-requirements gathering,Business Analysis,1,BA/PM & Product,hard
+Business Analysis,Business Analysis,89,Business Analysis,hard
+requirement gathering,Business Analysis,3,Business Analysis,hard
+Requirement Analysis,Business Analysis,1,Business Analysis,hard
+Requirements elicitation,Business Analysis,1,Business Analysis,hard
+requirements gathering,Business Analysis,1,Business Analysis,hard
 Business Intelligence,Business Intelligence,12,Data Analytics & BI,hard
 C language,C,7,Programming Language,hard
 C#,C#,55,Programming Language,hard
 C++,C++,31,Programming Language,hard
 CEH,CEH,30,Certification,hard
-CI/CD,CI/CD,708,DevOps & Infra,hard
+CI/CD,CI/CD,709,DevOps & Infra,hard
 ci/cd,CI/CD,1,DevOps & Infra,hard
 CISM,CISM,24,Certification,hard
 CISSP,CISSP,36,Certification,hard
 CQRS,CQRS,12,Architecture & API,hard
 cqrs,CQRS,1,Architecture & API,hard
-CRM,CRM,32,Business & Domain,hard
-CSS,CSS,109,Frontend,hard
-CSS3,CSS,40,Frontend,hard
-CSS 3,CSS,7,Frontend,hard
-css,CSS,1,Frontend,hard
+CRM,CRM,32,Business Analysis,hard
+CSS,CSS,109,Frontend Framework,hard
+CSS3,CSS,40,Frontend Framework,hard
+CSS 3,CSS,7,Frontend Framework,hard
+css,CSS,1,Frontend Framework,hard
 Cassandra,Cassandra,18,Database & Storage,hard
-ChatGPT,ChatGPT,28,AI Dev Tools,hard
+ChatGPT,ChatGPT,28,AI/ML,hard
 Chinese,Chinese,4,Soft Skill,soft
 CircleCI,CircleCI,22,DevOps & Infra,hard
-Claude,Claude,129,AI Dev Tools,hard
-Claude Code,Claude,70,AI Dev Tools,hard
-claude,Claude,2,AI Dev Tools,hard
-claude code,Claude,1,AI Dev Tools,hard
+Claude,Claude,129,AI/ML,hard
+Claude Code,Claude,70,AI/ML,hard
+claude,Claude,2,AI/ML,hard
+claude code,Claude,1,AI/ML,hard
 Clean Architecture,Clean Architecture,5,Architecture & API,hard
 ClickHouse,ClickHouse,34,Database & Storage,hard
 Clickhouse,ClickHouse,2,Database & Storage,hard
 Cloud,Cloud Computing,116,Cloud,hard
 Cloud-native Architecture,Cloud Computing,9,Cloud,hard
 Cloud Security,Cloud Security,29,Security,hard
-communication skills,Communication,220,Soft Skill,soft
+communication skills,Communication,221,Soft Skill,soft
 giao tiếp,Communication,50,Soft Skill,soft
 Giao tiếp,Communication,15,Soft Skill,soft
 Communication Skills,Communication,1,Soft Skill,soft
@@ -102,12 +102,12 @@ Computer Vision,Computer Vision,47,AI/ML,hard
 computer vision,Computer Vision,33,AI/ML,hard
 OpenCV,Computer Vision,3,AI/ML,hard
 Confluence,Confluence,35,Methodology & Tools,hard
-Consulting,Consulting,15,BA/PM & Product,hard
-core banking,Core Banking,3,Business & Domain,hard
-Core Banking,Core Banking,1,Business & Domain,hard
+Consulting,Consulting,15,Business Analysis,hard
+core banking,Core Banking,3,Business Analysis,hard
+Core Banking,Core Banking,1,Business Analysis,hard
 critical thinking,Critical Thinking,6,Soft Skill,soft
 Critical Thinking,Critical Thinking,2,Soft Skill,soft
-Cursor,Cursor,85,AI Dev Tools,hard
+Cursor,Cursor,85,AI/ML,hard
 Security,Cybersecurity,52,Security,hard
 Cybersecurity,Cybersecurity,27,Security,hard
 Information Security,Cybersecurity,10,Security,hard
@@ -140,10 +140,10 @@ Deep learning,Deep Learning,2,AI/ML,hard
 Design Systems,Design Systems,14,Design/UI-UX,hard
 DevOps,DevOps,116,DevOps & Infra,hard
 DevSecOps,DevSecOps,67,Security,hard
-Draw.io,Diagramming Tools,3,BA/PM & Product,hard
-Visio,Diagramming Tools,2,BA/PM & Product,hard
+Draw.io,Diagramming Tools,3,Business Analysis,hard
+Visio,Diagramming Tools,2,Business Analysis,hard
 Django,Django,27,Backend Framework,hard
-Docker,Docker,463,DevOps & Infra,hard
+Docker,Docker,464,DevOps & Infra,hard
 docker,Docker,4,DevOps & Infra,hard
 DDD,Domain-Driven Design,21,Architecture & API,hard
 Domain-Driven Design,Domain-Driven Design,2,Architecture & API,hard
@@ -151,7 +151,7 @@ DynamoDB,DynamoDB|AWS|NoSQL,14,Database & Storage,hard
 EDR,EDR,7,Security,hard
 ELK,ELK,57,DevOps & Infra,hard
 ELK Stack,ELK,1,DevOps & Infra,hard
-ERP,ERP,43,Business & Domain,hard
+ERP,ERP,43,Business Analysis,hard
 ETL,ETL/ELT,181,Data Engineering,hard
 ELT,ETL/ELT,84,Data Engineering,hard
 Elasticsearch,Elasticsearch,50,Database & Storage,hard
@@ -163,6 +163,7 @@ TOEIC,English,20,Soft Skill,soft
 IELTS,English,4,Soft Skill,soft
 Toeic,English,2,Soft Skill,soft
 TOEFL,English,1,Soft Skill,soft
+TOEIC 700+,English,1,Soft Skill,soft
 Enterprise Architecture,Enterprise Architecture,6,Architecture & API,hard
 event-driven,Event-Driven,92,Architecture & API,hard
 Event-driven,Event-Driven,9,Architecture & API,hard
@@ -184,13 +185,13 @@ Flask,Flask,22,Backend Framework,hard
 Flink,Flink,32,Data Engineering,hard
 Flutter,Flutter,61,Mobile,hard
 French,French,7,Soft Skill,soft
-GCP,GCP,326,Cloud,hard
+GCP,GCP,327,Cloud,hard
 Google Cloud,GCP,93,Cloud,hard
 Google cloud,GCP,2,Cloud,hard
 "Governance, Risk & Compliance",GRC,6,Security,hard
 Governance,GRC,6,Security,hard
 Risk & Compliance,GRC,6,Security,hard
-Gemini,Gemini,26,AI Dev Tools,hard
+Gemini,Gemini,26,AI/ML,hard
 Generative AI,Generative AI,38,AI/ML,hard
 generative AI,Generative AI,5,AI/ML,hard
 Gen AI,Generative AI,1,AI/ML,hard
@@ -203,26 +204,26 @@ github,GitHub,2,Methodology & Tools,hard
 GitHub Actions,GitHub Actions|CI/CD,93,DevOps & Infra,hard
 Github Actions,GitHub Actions|CI/CD,2,DevOps & Infra,hard
 GitHub actions,GitHub Actions|CI/CD,1,DevOps & Infra,hard
-Copilot,GitHub Copilot,103,AI Dev Tools,hard
-copilot,GitHub Copilot,3,AI Dev Tools,hard
+Copilot,GitHub Copilot,103,AI/ML,hard
+copilot,GitHub Copilot,3,AI/ML,hard
 GitLab,GitLab,83,Methodology & Tools,hard
 Gitlab,GitLab,14,Methodology & Tools,hard
 gitlab,GitLab,2,Methodology & Tools,hard
 GitLAB,GitLab,2,Methodology & Tools,hard
 GitLab CI,GitLab CI|CI/CD,61,DevOps & Infra,hard
 Gitlab CI,GitLab CI|CI/CD,2,DevOps & Infra,hard
-Go,Go,115,Programming Language,hard
+Go,Go,116,Programming Language,hard
 Golang,Go,103,Programming Language,hard
-go,Go,82,Programming Language,hard
+go,Go,83,Programming Language,hard
 GO,Go,2,Programming Language,hard
 Grafana,Grafana,86,DevOps & Infra,hard
-GraphQL,GraphQL,81,Architecture & API,hard
+GraphQL,GraphQL,82,Architecture & API,hard
 Graphql,GraphQL,1,Architecture & API,hard
-HRM / HCM,HRM/HCM,4,Business & Domain,hard
-HTML,HTML,100,Frontend,hard
-HTML5,HTML,65,Frontend,hard
-html5,HTML,2,Frontend,hard
-html,HTML,2,Frontend,hard
+HRM / HCM,HRM/HCM,4,Business Analysis,hard
+HTML,HTML,100,Frontend Framework,hard
+HTML5,HTML,65,Frontend Framework,hard
+html5,HTML,2,Frontend Framework,hard
+html,HTML,2,Frontend Framework,hard
 Hadoop,Hadoop,44,Data Engineering,hard
 Helm,Helm,49,DevOps & Infra,hard
 Hibernate,Hibernate/JPA,21,Backend Framework,hard
@@ -251,7 +252,7 @@ Junit,JUnit,2,Testing/QA,hard
 JWT,JWT,47,Security,hard
 Japanese,Japanese,19,Soft Skill,soft
 Japanese IT Communication,Japanese,10,Soft Skill,soft
-Java,Java,466,Programming Language,hard
+Java,Java,467,Programming Language,hard
 JAVA,Java,5,Programming Language,hard
 java,Java,2,Programming Language,hard
 JavaScript,JavaScript,287,Programming Language,hard
@@ -262,7 +263,7 @@ Jenkins,Jenkins|CI/CD,123,DevOps & Infra,hard
 JenKins,Jenkins|CI/CD,1,DevOps & Infra,hard
 Jest,Jest,22,Testing/QA,hard
 Jetpack Compose,Jetpack Compose,23,Mobile,hard
-Jira,Jira,89,Methodology & Tools,hard
+Jira,Jira,90,Methodology & Tools,hard
 JIRA,Jira,16,Methodology & Tools,hard
 Kafka,Kafka,229,Data Engineering,hard
 kafka,Kafka,1,Data Engineering,hard
@@ -271,7 +272,7 @@ Korean,Korean,1,Soft Skill,soft
 Kotlin,Kotlin,104,Programming Language,hard
 kotlin,Kotlin,1,Programming Language,hard
 Kubeflow,Kubeflow,6,AI/ML,hard
-Kubernetes,Kubernetes,455,DevOps & Infra,hard
+Kubernetes,Kubernetes,457,DevOps & Infra,hard
 K8s,Kubernetes,32,DevOps & Infra,hard
 k8s,Kubernetes,5,DevOps & Infra,hard
 K8S,Kubernetes,5,DevOps & Infra,hard
@@ -324,8 +325,8 @@ NLP,NLP,78,AI/ML,hard
 Neo4j,Neo4j,4,Database & Storage,hard
 NestJS,NestJS,36,Backend Framework,hard
 Networking,Networking,30,DevOps & Infra,hard
-Next.js,Next.js|React,78,Frontend,hard
-NextJS,Next.js|React,23,Frontend,hard
+Next.js,Next.js|React,78,Frontend Framework,hard
+NextJS,Next.js|React,23,Frontend Framework,hard
 Nginx,Nginx,24,DevOps & Infra,hard
 NGINX,Nginx,4,DevOps & Infra,hard
 nginx,Nginx,1,DevOps & Infra,hard
@@ -339,8 +340,8 @@ Node.JS,Node.js,3,Backend Framework,hard
 node.js,Node.js,3,Backend Framework,hard
 NumPy,NumPy,19,AI/ML,hard
 numpy,NumPy,4,AI/ML,hard
-Nuxt.js,Nuxt.js,9,Frontend,hard
-Nuxt,Nuxt.js,5,Frontend,hard
+Nuxt.js,Nuxt.js,9,Frontend Framework,hard
+Nuxt,Nuxt.js,5,Frontend Framework,hard
 OAuth2,OAuth,30,Security,hard
 OAuth,OAuth,24,Security,hard
 OCR,OCR,5,AI/ML,hard
@@ -349,7 +350,7 @@ OSCP,OSCP,26,Certification,hard
 OWASP,OWASP,44,Security,hard
 Objective-C,Objective-C,12,Programming Language,hard
 Objective C,Objective-C,1,Programming Language,hard
-Odoo,Odoo,5,Business & Domain,hard
+Odoo,Odoo,5,Business Analysis,hard
 OpenAI,OpenAI,13,AI/ML,hard
 Swagger,OpenAPI/Swagger,12,Architecture & API,hard
 OpenAPI,OpenAPI/Swagger,12,Architecture & API,hard
@@ -368,29 +369,29 @@ Penetration Testing,Penetration Testing,26,Security,hard
 penetration testing,Penetration Testing,25,Security,hard
 pentest,Penetration Testing,5,Security,hard
 Playwright,Playwright,46,Testing/QA,hard
-PostgreSQL,PostgreSQL,210,Database & Storage,hard
+PostgreSQL,PostgreSQL,211,Database & Storage,hard
 PostgreSql,PostgreSQL,52,Database & Storage,hard
 Postgres,PostgreSQL,17,Database & Storage,hard
 POSTGRESQL,PostgreSQL,3,Database & Storage,hard
 Postgresql,PostgreSQL,2,Database & Storage,hard
 Postman,Postman,35,Testing/QA,hard
-Power Automate,Power Automate,5,Business & Domain,hard
+Power Automate,Power Automate,5,Business Analysis,hard
 Power BI,Power BI,181,Data Analytics & BI,hard
 Power Query,Power BI,16,Data Analytics & BI,hard
 power bi,Power BI,1,Data Analytics & BI,hard
 PowerPoint,PowerPoint,3,Methodology & Tools,hard
 PowerShell,PowerShell,33,Programming Language,hard
-Presale,Presales,6,BA/PM & Product,hard
-problem-solving,Problem Solving,200,Soft Skill,soft
+Presale,Presales,6,Business Analysis,hard
+problem-solving,Problem Solving,201,Soft Skill,soft
 problem solving,Problem Solving,12,Soft Skill,soft
-Problem-Solving,Problem Solving,9,Soft Skill,soft
+Problem-Solving,Problem Solving,10,Soft Skill,soft
 Problem Solving,Problem Solving,5,Soft Skill,soft
 Problem-solving,Problem Solving,3,Soft Skill,soft
 Problem solving,Problem Solving,1,Soft Skill,soft
-Product Management,Product Management,25,BA/PM & Product,hard
-Product strategy,Product Management,3,BA/PM & Product,hard
-Product Owner,Product Owner,15,BA/PM & Product,hard
-Project Management,Project Management,68,BA/PM & Product,hard
+Product Management,Product Management,25,Business Analysis,hard
+Product strategy,Product Management,3,Business Analysis,hard
+Product Owner,Product Owner,15,Business Analysis,hard
+Project Management,Project Management,68,Business Analysis,hard
 Prometheus,Prometheus,80,DevOps & Infra,hard
 Prompt Engineering,Prompt Engineering,6,AI/ML,hard
 Pub/Sub,Pub/Sub,17,Data Engineering,hard
@@ -399,7 +400,7 @@ PubSub,Pub/Sub,1,Data Engineering,hard
 Pulumi,Pulumi,5,DevOps & Infra,hard
 PyTorch,PyTorch,89,AI/ML,hard
 Pytorch,PyTorch,1,AI/ML,hard
-Python,Python,964,Programming Language,hard
+Python,Python,965,Programming Language,hard
 python,Python,28,Programming Language,hard
 PYTHON,Python,1,Programming Language,hard
 Qlik,Qlik,12,Data Analytics & BI,hard
@@ -413,16 +414,16 @@ Web API,REST API,7,Architecture & API,hard
 RESTful,REST API,4,Architecture & API,hard
 Rest API,REST API,2,Architecture & API,hard
 RabbitMQ,RabbitMQ,80,Data Engineering,hard
-React,React,272,Frontend,hard
-ReactJS,React,91,Frontend,hard
-react,React,2,Frontend,hard
-ReAct,React,1,Frontend,hard
+React,React,273,Frontend Framework,hard
+ReactJS,React,91,Frontend Framework,hard
+react,React,2,Frontend Framework,hard
+ReAct,React,1,Frontend Framework,hard
 React Native,React Native,51,Mobile,hard
 react native,React Native,1,Mobile,hard
 Redis,Redis,130,Database & Storage,hard
 REDIS,Redis,1,Database & Storage,hard
 Redshift,Redshift|AWS|Data Warehouse,34,Data Engineering,hard
-Redux,Redux,41,Frontend,hard
+Redux,Redux,41,Frontend Framework,hard
 Risk Management,Risk Management,15,Security,hard
 Robot Framework,Robot Framework,2,Testing/QA,hard
 Ruby,Ruby,32,Programming Language,hard
@@ -430,8 +431,8 @@ Ruby on Rails,Ruby on Rails,22,Backend Framework,hard
 Ruby on rails,Ruby on Rails,1,Backend Framework,hard
 Rust,Rust,18,Programming Language,hard
 SAML,SAML,13,Security,hard
-SAP,SAP,10,Business & Domain,hard
-ABAP,SAP,1,Business & Domain,hard
+SAP,SAP,10,Business Analysis,hard
+ABAP,SAP,1,Business Analysis,hard
 SAST,SAST,19,Security,hard
 SDLC,SDLC,4,Methodology & Tools,hard
 SIEM,SIEM,68,Security,hard
@@ -457,14 +458,14 @@ SQL server,SQL Server,4,Database & Storage,hard
 Sqlserver,SQL Server,4,Database & Storage,hard
 sql server,SQL Server,1,Database & Storage,hard
 SQLite,SQLite,8,Database & Storage,hard
-SRS,SRS,11,BA/PM & Product,hard
+SRS,SRS,11,Business Analysis,hard
 SSIS,SSIS,4,Data Engineering,hard
 SSO,SSO,30,Security,hard
 SageMaker,SageMaker|AWS,11,AI/ML,hard
 Sagemaker,SageMaker|AWS,2,AI/ML,hard
-SCSS,Sass/SCSS,7,Frontend,hard
-SASS,Sass/SCSS,6,Frontend,hard
-Sass,Sass/SCSS,5,Frontend,hard
+SCSS,Sass/SCSS,7,Frontend Framework,hard
+SASS,Sass/SCSS,6,Frontend Framework,hard
+Sass,Sass/SCSS,5,Frontend Framework,hard
 Scala,Scala,51,Programming Language,hard
 scala,Scala,1,Programming Language,hard
 Scrum,Scrum,89,Methodology & Tools,hard
@@ -473,7 +474,7 @@ SCRUM,Scrum,1,Methodology & Tools,hard
 Selenium,Selenium,33,Testing/QA,hard
 serverless,Serverless,32,Cloud,hard
 Serverless,Serverless,9,Cloud,hard
-Shopify,Shopify,6,Business & Domain,hard
+Shopify,Shopify,6,Business Analysis,hard
 Slack,Slack,11,Methodology & Tools,hard
 Snowflake,Snowflake|Data Warehouse,50,Data Engineering,hard
 snowflake,Snowflake|Data Warehouse,2,Data Engineering,hard
@@ -489,8 +490,6 @@ spark,Spark,3,Data Engineering,hard
 Apache Spark,Spark,1,Data Engineering,hard
 PySpark,Spark|Python,21,Data Engineering,hard
 Pyspark,Spark|Python,1,Data Engineering,hard
-Splunk,Splunk,22,DevOps & Infra,hard
-splunk,Splunk,1,DevOps & Infra,hard
 Spring,Spring,145,Backend Framework,hard
 Spring Cloud,Spring,7,Backend Framework,hard
 Spring Boot,Spring Boot|Spring,138,Backend Framework,hard
@@ -510,9 +509,9 @@ TOGAF,TOGAF,9,Certification,hard
 Tableau,Tableau,128,Data Analytics & BI,hard
 Tableu,Tableau,3,Data Analytics & BI,hard
 tableau,Tableau,1,Data Analytics & BI,hard
-Tailwind,Tailwind CSS,9,Frontend,hard
-Tailwind CSS,Tailwind CSS,5,Frontend,hard
-TailwindCSS,Tailwind CSS,2,Frontend,hard
+Tailwind,Tailwind CSS,9,Frontend Framework,hard
+Tailwind CSS,Tailwind CSS,5,Frontend Framework,hard
+TailwindCSS,Tailwind CSS,2,Frontend Framework,hard
 Talend,Talend,4,Data Engineering,hard
 Team Management,Team Management,51,Soft Skill,soft
 teamwork,Teamwork,55,Soft Skill,soft
@@ -521,47 +520,47 @@ TensorFlow,TensorFlow,74,AI/ML,hard
 Keras,TensorFlow,1,AI/ML,hard
 Tensorflow,TensorFlow,1,AI/ML,hard
 tensorFlow,TensorFlow,1,AI/ML,hard
-Terraform,Terraform,202,DevOps & Infra,hard
+Terraform,Terraform,203,DevOps & Infra,hard
 time management,Time Management,17,Soft Skill,soft
 Time Management,Time Management,2,Soft Skill,soft
 Trello,Trello,5,Methodology & Tools,hard
 TypeScript,TypeScript,243,Programming Language,hard
 Typescript,TypeScript,14,Programming Language,hard
-UAT,UAT,12,BA/PM & Product,hard
+UAT,UAT,12,Business Analysis,hard
 UI-UX,UI/UX,18,Design/UI-UX,hard
 Product Design,UI/UX,2,Design/UI-UX,hard
 UML,UML,18,Architecture & API,hard
 Unit test,Unit Testing,5,Testing/QA,hard
 Unity,Unity,8,Other Tech,hard
-use cases,Use Case,34,BA/PM & Product,hard
-use case,Use Case,6,BA/PM & Product,hard
-Use Case,Use Case,2,BA/PM & Product,hard
-User story,User Story,13,BA/PM & Product,hard
-user stories,User Story,5,BA/PM & Product,hard
-User Story,User Story,2,BA/PM & Product,hard
+use cases,Use Case,34,Business Analysis,hard
+use case,Use Case,6,Business Analysis,hard
+Use Case,Use Case,2,Business Analysis,hard
+User story,User Story,13,Business Analysis,hard
+user stories,User Story,5,Business Analysis,hard
+User Story,User Story,2,Business Analysis,hard
 VBA,VBA,7,Programming Language,hard
 VMware,VMware,6,DevOps & Infra,hard
 Vault,Vault,19,DevOps & Infra,hard
 vault,Vault,1,DevOps & Infra,hard
 Vertex AI,Vertex AI|GCP,17,AI/ML,hard
-Vite,Vite,12,Frontend,hard
-Vue,Vue,79,Frontend,hard
-VueJS,Vue,19,Frontend,hard
+Vite,Vite,12,Frontend Framework,hard
+Vue,Vue,80,Frontend Framework,hard
+VueJS,Vue,19,Frontend Framework,hard
 Vulnerability Assessment,Vulnerability Management,2,Security,hard
 WAF,WAF,29,Security,hard
 Waterfall Methodology,Waterfall,4,Methodology & Tools,hard
 WebSocket,WebSocket,38,Architecture & API,hard
 Websocket,WebSocket,1,Architecture & API,hard
-Webpack,Webpack,10,Frontend,hard
-webpack,Webpack,1,Frontend,hard
-Windsurf,Windsurf,8,AI Dev Tools,hard
-Wireframing,Wireframing,6,BA/PM & Product,hard
-prototype,Wireframing,6,BA/PM & Product,hard
-Prototyping,Wireframing,2,BA/PM & Product,hard
-Prototype,Wireframing,2,BA/PM & Product,hard
-Wireframe,Wireframing,1,BA/PM & Product,hard
+Webpack,Webpack,10,Frontend Framework,hard
+webpack,Webpack,1,Frontend Framework,hard
+Windsurf,Windsurf,8,AI/ML,hard
+Wireframing,Wireframing,6,Business Analysis,hard
+prototype,Wireframing,6,Business Analysis,hard
+Prototyping,Wireframing,2,Business Analysis,hard
+Prototype,Wireframing,2,Business Analysis,hard
+Wireframe,Wireframing,1,Business Analysis,hard
 Wireshark,Wireshark,7,Security,hard
-Wordpress,WordPress,4,Business & Domain,hard
+Wordpress,WordPress,4,Business Analysis,hard
 Xcode,Xcode,6,Mobile,hard
 xcode,Xcode,1,Mobile,hard
 Zero Trust,Zero Trust,10,Security,hard
@@ -573,7 +572,7 @@ Dbt,dbt,1,Data Engineering,hard
 gRPC,gRPC,40,Architecture & API,hard
 iOS,iOS,108,Mobile,hard
 IOS,iOS,3,Mobile,hard
-JQuery,jQuery,2,Frontend,hard
+JQuery,jQuery,2,Frontend Framework,hard
 k6,k6,2,Testing/QA,hard
 pytest,pytest,5,Testing/QA,hard
 Scikit-learn,scikit-learn,33,AI/ML,hard

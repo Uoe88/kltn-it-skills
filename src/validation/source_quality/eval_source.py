@@ -15,7 +15,7 @@ Output:
 - ky_nang_vang: Danh sách kỹ năng không xuất hiện ở một số nguồn.
 
 Chay:
-  python eval_source.py --input jd_skill_binary.csv --query "skills_status == 'has_hard'"
+  python src/source_quality/eval_source.py --input data/derived/jd_skill_binary.csv --query "skills_status == 'has_hard'"
 """
 import argparse
 import itertools
@@ -71,7 +71,7 @@ def main():
     ap = argparse.ArgumentParser()
     add = ap.add_argument
     add("--input", required=True)
-    add("--output", default="source_bias_report.xlsx")
+    add("--output", default="results/validation/source_quality/source_bias_report.xlsx")
     add("--query", help="loc JD, vd \"skills_status == 'has_hard'\"")
     add("--source-col", default="source")
     add("--group-col", default="expertise_category")

@@ -410,8 +410,8 @@ def level_skills_table(g_lv, skill_cols, roles, rare_by_role, hard_cols, min_tot
 # MAIN: chạy lần lượt Bước 1 -> 8
 def parse_args():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--input", default="jd_skill_binary.csv")
-    ap.add_argument("--outdir", default="rq3_out")
+    ap.add_argument("--input", default="data/derived/jd_skill_binary.csv")
+    ap.add_argument("--outdir", default="results/rq3_out")
     ap.add_argument("--roles", default=",".join(TARGET_ROLES))
     ap.add_argument("--domain-cols", default=DEFAULT_DOMAIN_COLS, help="nhãn lĩnh vực loại khỏi danh sách công nghệ")
     ap.add_argument("--taxonomy", default="skill_taxonomy.csv", help="dùng để điều chỉnh n_skill_groups khi bỏ nhãn lĩnh vực (tùy chọn)")

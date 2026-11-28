@@ -361,8 +361,8 @@ def build_report(ctx):
 # MAIN: chạy lần lượt Bước 1 -> 5
 def parse_args():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--input", default="jd_skill_binary.csv")
-    ap.add_argument("--outdir", default="rq1_out")
+    ap.add_argument("--input", default="data/derived/jd_skill_binary.csv")
+    ap.add_argument("--outdir", default="results/rq1_out")
     ap.add_argument("--roles", default=",".join(TARGET_ROLES))
     ap.add_argument("--domain-cols", default=DEFAULT_DOMAIN_COLS,
                     help="nhãn lĩnh vực loại khỏi danh sách công nghệ, cách nhau bằng dấu phẩy (có hoặc không tiền tố skill_); để trống nếu không loại")

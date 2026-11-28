@@ -2,7 +2,7 @@
 clean_jobs.py  làm sạch 
 
 Chạy:
-    python pipeline/clean_jobs.py --input data/jobs_raw.xlsx --as-of 2026-09-30
+    python src/preprocessing/clean_jobs.py --input data/raw/jobs_raw.xlsx 
 
 Thứ tự xử lý:
     0. Tạo cột `source` từ source_id (báo lỗi nếu source_id lạ), điền job_id trống
@@ -151,17 +151,15 @@ def parse_city(loc, title):
 # --------------------------------------------------------------------------
 LEGAL_RE = re.compile(r"\b(cong ty|tnhh|co phan|cp|jsc|joint stock company|company limited|co|ltd|llc|inc|"
                       r"corp|corporation|pte|pty|vietnam|viet nam|vn|group|holdings?)\b")
-LOC_TAG_RE = re.compile(r"[\[\(]\s*(hn|hcm|hcmc|ha noi|hanoi|ho chi minh|da nang|remote|hybrid|onsite)\s*[\]\)]", re.I)
+LOC_TAG_RE = re.compile(r"[\[\(]\s*(hn|hcm|hcmc|ha noi|hanoi|ho chi minh|da nang)\s*[\]\)]", re.I)
 SALARY_IN_TITLE_RE = re.compile(r"\b(offer\s+)?(up ?to|upto)\s*\$?[\d.,]+\s*[kmb$]*\w*", re.I)
 
 #Kiểm tra giá trị có bị thiếu hoặc rỗng hay không.
 def _blank(x) -> bool:
-    """True nếu giá trị trống (NaN/None/chuỗi chỉ có khoảng trắng)."""
     return pd.isna(x) or not str(x).strip()
 
 # Chuẩn hóa tiêu đề công việc để phục vụ so sánh và khử trùng lặp.
 def title_key(t):
-    """Khóa so khớp title: bỏ tag địa điểm [HN], lương 'up to ...' rồi chuẩn hóa. Title trống -> ''."""
     if _blank(t):
         return ""
     t = SALARY_IN_TITLE_RE.sub(" ", LOC_TAG_RE.sub(" ", str(t)))
@@ -169,11 +167,9 @@ def title_key(t):
 
 # Chuẩn hóa tên công ty bằng cách loại bỏ hậu tố pháp lý và ký tự không cần thiết.
 def company_key(c):
-    """Khóa so khớp công ty: bỏ hậu tố pháp lý (TNHH, JSC, ...) rồi chuẩn hóa. Công ty trống -> ''."""
     if _blank(c):
         return ""
     return re.sub(r"\s+", " ", LEGAL_RE.sub(" ", re.sub(r"[.,]", " ", plain(c)))).strip()
-
 
 # Các cột sẽ được "gộp" (lấy giá trị không trống đầu tiên trong nhóm trùng) nếu bản được chọn bị thiếu
 COALESCE_COLS = ["level", "salary_raw", "experience_raw", "deadline", "description_raw",
@@ -181,34 +177,35 @@ COALESCE_COLS = ["level", "salary_raw", "experience_raw", "deadline", "descripti
 FUZZY_RATIO = 0.90   # ngưỡng giống nhau của title để đưa vào dedupe_review.csv
 UNKNOWN_CITY = "Không rõ"
 
-#Khử trùng lặp tin tuyển dụng, hợp nhất thông tin và phát hiện các cặp tin nghi trùng.
+#Khử trùng lặp tin tuyển dụng, hợp nhất thông tin và phát hiện các cặp tin nghi trùng theo khóa ()
 def dedupe(df: pd.DataFrame):
-    """
-    Khử trùng lặp theo (title, công ty, city) đã chuẩn hóa. Trả (df đã gộp, review cặp nghi trùng).
-    """
     df = df.reset_index(drop=True)
-    df["_row_order"] = range(len(df))                 # dùng làm tie-break cuối cùng khi sắp xếp
-    df["_tk"] = df["job_title"].map(title_key)        # khóa title
-    df["_ck"] = df["company_name"].map(company_key)   # khóa công ty
-
-    # (a) khóa rỗng -> khóa riêng cho từng tin (dựa trên URL, ổn định giữa các lần chạy)
-    #     để các tin thiếu title/công ty không bị gộp chung thành một
-    ident = df["job_url"].where(df["job_url"].notna(), pd.Series("row" + df.index.astype(str), index=df.index))
-    for col, tag in (("_tk", "__notitle_"), ("_ck", "__nocompany_")):
-        m = df[col].eq("")
-        df.loc[m, col] = tag + ident[m].astype(str)
+    df["_row_order"] = range(len(df))                 
+    df["_tk"] = df["job_title"].map(title_key)        
+    df["_ck"] = df["company_name"].map(company_key)  
     anon = df["_tk"].str.startswith("__notitle_") | df["_ck"].str.startswith("__nocompany_")
 
-    # (b) city "Không rõ" -> mượn city nếu (title, công ty) chỉ có đúng 1 city cụ thể ở các tin khác
+    # (b) nhóm tin theo khóa; city "Không rõ" không suy luận, tự thành một nhóm riêng
     df["_city"] = df["city"]
-    g_known = df[df["city"].ne(UNKNOWN_CITY) & ~anon].groupby(["_tk", "_ck"])["city"]
-    only = g_known.first()[g_known.nunique() == 1].to_dict()       # {(title, công ty): city duy nhất}
-    fill = pd.Series(list(zip(df["_tk"], df["_ck"])), index=df.index).map(only)
-    infer = df["city"].eq(UNKNOWN_CITY) & ~anon & fill.notna()
-    df.loc[infer, "_city"] = fill[infer]
-    df["city_inferred"] = infer                                    # cờ: city này được suy luận, không đọc trực tiếp
+    df["_grp"] = df.groupby(["_tk", "_ck", "_city"], sort=False).ngroup()   # cùng khóa = cùng 1 tin 
 
-    df["_grp"] = df.groupby(["_tk", "_ck", "_city"], sort=False).ngroup()   # cùng khóa = cùng 1 tin
+    # # (a) khóa rỗng -> khóa riêng cho từng tin (dựa trên URL, ổn định giữa các lần chạy)
+    # ident = df["job_url"].where(df["job_url"].notna(), pd.Series("row" + df.index.astype(str), index=df.index))
+    # for col, tag in (("_tk", "__notitle_"), ("_ck", "__nocompany_")):
+    #     m = df[col].eq("")
+    #     df.loc[m, col] = tag + ident[m].astype(str)
+    # anon = df["_tk"].str.startswith("__notitle_") | df["_ck"].str.startswith("__nocompany_")
+    # df["_city"] = df["city"]
+    # df["city_inferred"] = False
+
+    # (b) city "Không rõ" -> mượn city nếu (title, công ty) chỉ có đúng 1 city cụ thể ở các tin khác
+    # df["_city"] = df["city"]
+    # g_known = df[df["city"].ne(UNKNOWN_CITY) & ~anon].groupby(["_tk", "_ck"])["city"]
+    # only = g_known.first()[g_known.nunique() == 1].to_dict()       # {(title, công ty): city duy nhất}
+    # fill = pd.Series(list(zip(df["_tk"], df["_ck"])), index=df.index).map(only)
+    # infer = df["city"].eq(UNKNOWN_CITY) & ~anon & fill.notna()
+    # df.loc[infer, "_city"] = fill[infer]
+    # df["city_inferred"] = infer                                    
 
     # (c) cặp title gần giống để review tay: so sánh trên title DUY NHẤT trong mỗi (công ty, city), bỏ tin ẩn danh
     review = []
@@ -223,14 +220,14 @@ def dedupe(df: pd.DataFrame):
     review = pd.DataFrame(review, columns=["company", "city", "ratio", "title_a", "url_a", "title_b", "url_b"])
 
     # (d) chọn bản đại diện của mỗi nhóm, tie-break xác định để kết quả giống nhau giữa các lần chạy
-    df["_score"] = df[COALESCE_COLS].notna().sum(axis=1)                       # bản đủ thông tin hơn được ưu tiên
-    df["_sp"] = df["source"].map(SOURCE_PRIORITY).fillna(len(SOURCE_PRIORITY))  # ưu tiên nguồn gốc hơn nguồn tổng hợp
+    df["_score"] = df[COALESCE_COLS].notna().sum(axis=1)                       
+    df["_sp"] = df["source"].map(SOURCE_PRIORITY).fillna(len(SOURCE_PRIORITY))  
     df = df.sort_values(["_grp", "_score", "_sp", "crawled_at", "job_url", "_row_order"],
                         ascending=[True, False, True, False, True, True], na_position="last")
 
     rows = []
     for _, g in df.groupby("_grp", sort=False):
-        base = g.iloc[0].copy()                 # bản tốt nhất của nhóm
+        base = g.iloc[0].copy()                 # bản được chọn: đầu tiên
         filled = []                             # ghi lại field nào được bổ sung từ nguồn nào
         for c in COALESCE_COLS:
             if pd.isna(base[c]):
@@ -244,11 +241,7 @@ def dedupe(df: pd.DataFrame):
         exps = {v for v in (parse_exp(x)[0] for x in g["experience_raw"].dropna()) if pd.notna(v) and v <= 20}
         lvls = {v for v in (levels_in(x)[0] for x in g["level"]) if pd.notna(v)}
         base["merge_conflict"] = ";".join(n for n, v in (("exp", exps), ("level", lvls)) if len(v) > 1)
-
         base["city"] = base["_city"]
-        base["city_inferred"] = bool(g["city_inferred"].any())
-        if base["city_inferred"] and base["city_source"] == "missing" and base["city"] != UNKNOWN_CITY:
-            base["city_source"] = "inferred"    # city lấy từ tin khác trong nhóm, không phải từ location của bản này
         base["n_duplicates"] = len(g) - 1
         base["sources_merged"] = "|".join(sorted(g["source"].unique(),
                                                  key=lambda s: SOURCE_PRIORITY.get(s, len(SOURCE_PRIORITY))))
@@ -304,7 +297,7 @@ CONTENT_KW = {
 CONTENT_RX = {g: [re.compile(r"(?<![a-z])" + re.escape(k) + r"(?![a-z])") for k in kws]
               for g, kws in CONTENT_KW.items()}
 CONTENT_COLS = ("skills_raw", "requirements_raw", "description_raw")
-CONTENT_MIN_SCORE = 2     # cần >= 2 lượt khớp từ khóa nội dung mới gán nhãn
+CONTENT_MIN_SCORE = 2     
 
 
 def classify_category(row):
@@ -335,7 +328,6 @@ def fill_category(df: pd.DataFrame) -> pd.DataFrame:
     df["expertise_category"] = df["expertise_category"].astype("object")
     df.loc[missing, "expertise_category"] = pred
     df["category_model_filled"] = missing & df["expertise_category"].notna()
-    # in 20 tiêu đề còn trống để rà tay / bổ sung rule
     left = df[df["expertise_category"].isna()]
     if len(left):
         print(f"[2b] còn {len(left)} dòng chưa gán được, ví dụ:", left["job_title"].head(20).tolist())
@@ -352,7 +344,6 @@ UNDER = re.compile(r"(dưới|under|less than)\s*" + NUM + r"\s*(?:years?|năm)"
 
 # Trích xuất số năm kinh nghiệm tối thiểu và tối đa từ dữ liệu thô.
 def parse_exp(s):
-    """Trả (exp_min, exp_max) từ chuỗi kinh nghiệm; không đọc được -> (NaN, NaN)."""
     if pd.isna(s):
         return np.nan, np.nan
     t = str(s)[:400]                       # có ô chứa nguyên đoạn JD, chỉ lấy phần đầu
@@ -403,16 +394,8 @@ SEP = re.compile(r"\s*(?:/|\||,|-|–|&|\bor\b|\bhoac\b)\s*")   # dấu phân c�
 
 # 	Nhận diện và xác định khoảng cấp bậc công việc từ nhãn level ban đầu.
 def levels_in(text):
-    """
-    Trả (level_lo, level_hi, level_src) từ nhãn level.
-      - Rỗng / không có từ khóa  -> (NaN, NaN, "unknown")
-      - Một mức                  -> (x, x, "label")
-      - 'Middle | Senior'        -> (1, 2, "label")  (các từ khóa cách nhau bằng dấu '|', '/', ',', '-', 'or'...)
-      - Nhiều mức không phải lựa chọn (vd 'Senior Lead') -> lấy mức cao nhất (hi, hi)
-    """
     if pd.isna(text):
         return np.nan, np.nan, "unknown"
-    # KHÔNG dùng plain() ở đây vì plain() xóa mất dấu | / , - mà SEP cần để nhận ra khoảng level
     t = strip_accents(text).lower().replace("mid-senior", "mid senior")   # nhãn LinkedIn có gạch nối trong từ khóa
     t = re.sub(r"[^a-z0-9+#/|,&\-]+", " ", t)                              # giữ lại các dấu phân cách
     t = re.sub(r"\s+", " ", t).strip()
@@ -430,8 +413,8 @@ def levels_in(text):
 # Chuẩn hóa cấp bậc công việc và phân loại thành các nhóm level.
 def add_level(df):
     df = df.copy()
-    out = [levels_in(text) for text in df["level"]]                 # list các tuple (lo, hi, src)
-    df["level_lo"], df["level_hi"], df["level_src"] = zip(*out)     # hàm trả đủ 3 giá trị nên unpack được
+    out = [levels_in(text) for text in df["level"]]                 
+    df["level_lo"], df["level_hi"], df["level_src"] = zip(*out)     
     df["level_group"] = df["level_lo"].map(lambda v: G[int(v)] if pd.notna(v) else None)
     df["is_multi_level"] = (
         df["level_lo"].notna()
@@ -445,49 +428,64 @@ def add_level(df):
 # --------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--input", default=r"D:\KLTN\kltn-it-skills\data_private\jobs_raw.xlsx")
-    ap.add_argument("--outdir", default=r"D:\KLTN\kltn-it-skills\data_private\jobs_clean_demo.xlsx")
+    ap.add_argument("--input", default=r"data/raw/jobs_raw.xlsx")
+    ap.add_argument("--preprocessing", default=r"data/preprocessing", help="Thư mục chứa jobs_clean_1.csv")
+    ap.add_argument("--reference", default=r"data/reference", help="Thư mục chứa level_map.csv")
+    ap.add_argument("--results", default=r"results/clean", help="Thư mục chứa dedupe_review_1.csv và báo cáo")
     ap.add_argument("--as-of", default=None, help="ngày 'hôm nay' để cờ crawled_at bất thường (YYYY-MM-DD)")
     a = ap.parse_args()
-    out = Path(a.outdir) if a.outdir else Path(a.input).resolve().parent
-    out.mkdir(parents=True, exist_ok=True)
+
+    preprocessing_dir = Path(a.preprocessing)
+    reference_dir = Path(a.reference)
+    results_dir = Path(a.results)
+
+    preprocessing_dir.mkdir(parents=True, exist_ok=True)
+    reference_dir.mkdir(parents=True, exist_ok=True)
+    results_dir.mkdir(parents=True, exist_ok=True)
+
     as_of = pd.Timestamp(a.as_of) if a.as_of else pd.Timestamp.today().normalize()
     rep = []
 
     df = pd.read_excel(a.input) if a.input.endswith((".xlsx", ".xls")) else pd.read_csv(a.input)
-    
 
     # làm sạch chuỗi thoát + bỏ cột rác ngay sau khi đọc
     df = sanitize(df)
     # ép crawled_at về datetime; giá trị hỏng -> NaT thay vì làm sập các bước so sánh ngày phía sau
     df["crawled_at"] = pd.to_datetime(df["crawled_at"], errors="coerce")
 
-    # 0 Xác định nguồn dữ liệu 
+    # 0 Xác định nguồn dữ liệu
     df = add_source(df)
     # thống kê số lượng tin thô theo nguồn
     n_raw = len(df)
+    source_counts_str = df["source"].value_counts().to_string()
     print("[PHỄU] JD thô:", n_raw)
-    print(df["source"].value_counts().to_string())
-    
+    print(source_counts_str)
+    rep.append(f"[0] JD thô: {n_raw} | as_of: {as_of.strftime('%Y-%m-%d')}")
+    rep.append("    Nguồn thô:\n" + "\n".join(f"      {line}" for line in source_counts_str.splitlines()))
+
     # 1 Trích xuất và chuẩn hóa thông tin tỉnh/thành phố từ location và job_title
     res = df.apply(lambda r: parse_city(r["location"], r["job_title"]), axis=1, result_type="expand")
     df["city"], df["city_source"] = res[0], res[1]
-    rep.append("[1] City (trước dedupe): " + df["city"].value_counts().to_dict().__str__())
-    rep.append("    city_source: " + df["city_source"].value_counts().to_dict().__str__())
+    rep.append("[1] City (trước dedupe): " + str(df["city"].value_counts().to_dict()))
+    rep.append("    city_source: " + str(df["city_source"].value_counts().to_dict()))
 
     # 2a Khử trùng lặp tin tuyển dụng, hợp nhất thông tin và xuất danh sách các cặp nghi trùng
-    n0 = len(df)     
+    n0 = len(df)
     df, review = dedupe(df)
-    review.to_csv(out / "dedupe_review.csv", index=False, encoding="utf-8-sig", quoting=csv.QUOTE_NONNUMERIC)
-    rep.append(f"[2] Dedupe: {n0} -> {len(df)} dòng (bỏ {n0 - len(df)}); "
-               f"dòng có >=1 bản trùng: {(df['n_duplicates'] > 0).sum()}; "
-               f"gộp chéo nguồn: {df['sources_merged'].str.contains(r'[|]').sum()}; "
-               f"cặp title gần giống cần review tay: {len(review)} (dedupe_review.csv); "
-               f"city suy luận: {int(df['city_inferred'].sum())}; nhóm mâu thuẫn exp/level: {int((df['merge_conflict'] != '').sum())}")
+    review_path = results_dir / "dedupe_review_1.csv"
+    review.to_csv(review_path, index=False, encoding="utf-8-sig", quoting=csv.QUOTE_NONNUMERIC)
+    rep.append(
+        f"[2] Dedupe: {n0} -> {len(df)} dòng (bỏ {n0 - len(df)}); "
+        f"dòng có >=1 bản trùng: {(df['n_duplicates'] > 0).sum()}; "
+        f"gộp chéo nguồn: {df['sources_merged'].str.contains(r'[|]').sum()}; "
+        f"cặp title gần giống cần review tay: {len(review)} ({review_path.name}); "
+        f"nhóm mâu thuẫn exp/level: {int((df['merge_conflict'] != '').sum())}"
+    )
+
     # thống kê số lượng bản trùng cùng nguồn và khác nguồn
     cross = int(df["sources_merged"].str.count(r"\|").sum())   # bản trùng khác nguồn bị gộp
     same = int(df["n_duplicates"].sum()) - cross                # bản trùng cùng nguồn bị gộp
-    print(f"[PHỄU] Gộp trùng cùng nguồn : -{same}  -> còn {n_raw - same}")
+    print(f"[PHỄU] Gộp trùng cùng nguồn : -{same}  -> còn {n0 - same}")
     print(f"[PHỄU] Gộp trùng khác nguồn : -{cross} -> còn {len(df)}")
     same_src = df[(df.n_duplicates > 0) & ~df.sources_merged.str.contains(r"\|")]
     print("nhóm gộp cùng nguồn:", len(same_src), "| số dòng bị bỏ:", same_src.n_duplicates.sum())
@@ -495,61 +493,61 @@ def main():
     print(df.nlargest(20, "n_duplicates")[["job_title", "company_name", "city", "n_duplicates", "sources_merged"]])
 
     # 2b Điền expertise_category còn thiếu (sau dedupe)
-    # Thống kê số JD thiếu nhãn sau khi gộp trùng
-    n_miss_after_dedupe = int(
-        missing_category(df["expertise_category"]).sum()
-    )
-
-    # Bổ sung nhãn category bằng mô hình
+    n_miss_after_dedupe = int(missing_category(df["expertise_category"]).sum())
     df = fill_category(df)
-
-    # Thống kê kết quả sau khi điền nhãn
     n_category_filled = int(df["category_model_filled"].sum())
-    n_miss_after_fill = int(
-        missing_category(df["expertise_category"]).sum()
-    )
+    n_miss_after_fill = int(missing_category(df["expertise_category"]).sum())
     n_category_total = len(df)
 
-    # Ghi báo cáo
     rep.append(
         f"[2b] expertise_category: thiếu sau dedupe {n_miss_after_dedupe} "
         f"-> mô hình điền {n_category_filled}; "
         f"còn thiếu sau điền {n_miss_after_fill}"
     )
 
-    # In thống kê chi tiết
     print("\n[2b] THỐNG KÊ BỔ SUNG NHÃN CATEGORY")
     print(f"  JD sau gộp trùng: {n_category_total}")
     print(f"  JD thiếu nhãn sau gộp trùng: {n_miss_after_dedupe}")
     print(f"  JD được mô hình điền nhãn: {n_category_filled}")
     print(f"  JD còn thiếu nhãn sau khi điền: {n_miss_after_fill}")
     print(f"  JD đã có nhãn sau khi điền: {n_category_total - n_miss_after_fill}")
+
     # 3 Trích xuất số năm kinh nghiệm và phân nhóm kinh nghiệm
     df = add_experience(df)
     rep.append(f"[3] Exp: có {df.exp_min.notna().sum()}, thiếu {df.exp_min.isna().sum()}")
-    rep.append("    exp_group: " + df["exp_group"].value_counts().to_dict().__str__())
+    rep.append("    exp_group: " + str(df["exp_group"].value_counts().to_dict()))
 
     # 4 Chuẩn hóa cấp bậc công việc và phân loại theo nhóm level
     df = add_level(df)
-    rep.append("[4] level_src: " + df["level_src"].value_counts().to_dict().__str__())
-    rep.append("    level_group: " + df["level_group"].value_counts(dropna=False).to_dict().__str__())
+    rep.append("[4] level_src: " + str(df["level_src"].value_counts().to_dict()))
+    rep.append("    level_group: " + str(df["level_group"].value_counts(dropna=False).to_dict()))
     rep.append(f"    level nhiều mức: {int(df.is_multi_level.sum())}")
 
-    # cờ mâu thuẫn level ↔ exp: level entry mà đòi >=5 năm, hoặc senior+ mà chỉ đòi <=1 năm
-    df["level_exp_conflict"] = ((df["level_hi"] == 0) & (df["exp_min"] >= 5)) | \
-                               ((df["level_lo"] >= 2) & (df["exp_min"] <= 1))
-    rep.append(f"    mâu thuẫn level↔exp cần rà tay: {int(df['level_exp_conflict'].sum())}")
+    # cờ mâu thuẫn level <-> exp: level entry mà đòi >=5 năm, hoặc senior+ mà chỉ đòi <=1 năm
+    df["level_exp_conflict"] = (
+        ((df["level_hi"] == 0) & (df["exp_min"] >= 5))
+        | ((df["level_lo"] >= 2) & (df["exp_min"] <= 1))
+    )
+    rep.append(f"    mâu thuẫn level<->exp cần rà tay: {int(df['level_exp_conflict'].sum())}")
 
     # thống kê tổng hợp phễu lọc: từ thô -> parse city -> dedupe -> parse exp/level
     print(f"[PHỄU] Sau parse kinh nghiệm / chuẩn hóa level: {len(df)} (không loại dòng)")
     print(f"[PHỄU] JD sạch: {len(df)}  (tổng bị loại: {n_raw - len(df)})")
     assert n_raw - len(df) == same + cross, "phễu không khớp"
-    cols = ["job_uid", "source", "job_title", "company_name", "city", "city_source","city_inferred", "n_duplicates", "source_job_id",
-            "level_group", "level_lo", "level_hi", "level_exp_conflict",
-            "exp_min", "exp_max", "exp_group", 
-            "expertise_category", "category_model_filled", "skills_raw", "requirements_raw", "description_raw",
-            "job_url", "updated_at", "deadline", "crawled_at", "sources_merged",
-            "coalesced_from", "merge_conflict", "source_urls"] 
+
+    rep.append(
+        f"[PHỄU TỔNG HỢP] Thô: {n_raw} -> Gộp cùng nguồn: -{same} -> Gộp khác nguồn: -{cross} "
+        f"-> JD sạch cuối cùng: {len(df)} (tổng bị loại: {n_raw - len(df)})"
+    )
+
+    cols = [
+        "job_uid", "source", "job_title", "company_name", "city", "city_source", "n_duplicates", "source_job_id",
+        "level_group", "level_lo", "level_hi", "level_exp_conflict",
+        "exp_min", "exp_max", "exp_group",
+        "expertise_category", "category_model_filled", "skills_raw", "requirements_raw", "description_raw",
+        "job_url", "updated_at", "deadline", "crawled_at", "sources_merged",
+        "coalesced_from", "merge_conflict", "source_urls",
+    ]
 
     # kiểm tra tính toàn vẹn TRƯỚC khi ghi; sai là dừng ngay, không ghi file hỏng
     assert df["job_uid"].astype(str).str.fullmatch(r"[0-9a-f]{12}").all(), "job_uid hỏng (không phải hash 12 ký tự)"
@@ -557,14 +555,37 @@ def main():
     assert df["level_group"].dropna().isin(G).all(), "level_group hỏng"
     assert df["exp_group"].isin(["0–1", "2–3", "4–5", "6–8", "9+", "Không rõ"]).all(), "exp_group hỏng"
 
-    # QUOTE_NONNUMERIC: mọi chuỗi được bọc "..." -> dấu ", dấu phẩy, xuống dòng trong text không vỡ cột
-    df[cols].to_csv(out / "jobs_clean.csv", index=False, encoding="utf-8-sig", quoting=csv.QUOTE_NONNUMERIC)
+    jobs_clean_path = preprocessing_dir / "jobs_clean_1.csv"
+    level_map_path = reference_dir / "level_map.csv"
+    report_path = results_dir / "clean_report.txt"
 
-    lm = [{"source_label": k, "group_lo": G[lo], "group_hi": G[hi]}
-          for k, (lo, hi) in KEYWORD.items()]
-    pd.DataFrame(lm).to_csv(out / "level_map.csv", index=False, encoding="utf-8-sig")
+    # QUOTE_NONNUMERIC: mọi chuỗi được bọc "..." -> dấu ", dấu phẩy, xuống dòng trong text không vỡ cột
+    df[cols].to_csv(jobs_clean_path, index=False, encoding="utf-8-sig", quoting=csv.QUOTE_NONNUMERIC)
+
+    lm = [
+        {"source_label": k, "group_lo": G[lo], "group_hi": G[hi]}
+        for k, (lo, hi) in KEYWORD.items()
+    ]
+    pd.DataFrame(lm).to_csv(level_map_path, index=False, encoding="utf-8-sig")
+
+    # Xuất báo cáo TXT sau khi đã kiểm tra toàn vẹn và ghi file thành công
+    report_content = "\n".join([
+        "=== BÁO CÁO LÀM SẠCH DỮ LIỆU TUYỂN DỤNG ===",
+        f"Thời gian chạy : {pd.Timestamp.now().strftime('%Y-%m-%d %H:%M:%S')}",
+        f"File input     : {a.input}",
+        f"Jobs clean     : {jobs_clean_path}",
+        f"Level map      : {level_map_path}",
+        f"Dedupe review  : {review_path}",
+        "-" * 50,
+        *rep,
+    ]) + "\n"
+    report_path.write_text(report_content, encoding="utf-8")
+
     print("\n".join(rep))
-    print(f"\n-> {out/'jobs_clean.csv'} ({len(df)} dòng)")
+    print(f"\n-> {jobs_clean_path} ({len(df)} dòng)")
+    print(f"-> {level_map_path}")
+    print(f"-> {review_path} ({len(review)} dòng)")
+    print(f"-> {report_path}")
 
 
 if __name__ == "__main__":
