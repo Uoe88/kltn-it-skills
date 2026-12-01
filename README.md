@@ -6,7 +6,7 @@ This project analyzes IT recruitment data in Vietnam to uncover skill structures
 ## Key Features
 - **Multi-Source Data Collection:** Scrapes raw job postings from ITviec, XomJobs, and LinkedIn (`src/collection/`).
 - **Core Stack & Co-occurrence (RQ1):** Evaluates skill coverage rates and common technology combinations across 5 core IT roles.
-- **Emerging Tech & Language Density (RQ2):** Quantifies market demand for AI/LLM, Cloud/DevOps, and foreign language requirements (English, French, Japanese).
+- **Emerging Tech & Language Density (RQ2):** Quantifies market demand for AI/LLM, Cloud/DevOps, and foreign language requirements (English, Japanese).
 - **Skill Breadth & Complexity (RQ3):** Measures role-specific skill diversity and technical depth using non-parametric statistical testing.
 - **Senior Talent Distribution (RQ4):** Identifies geographic hubs with the highest concentration of senior-level IT positions.
 - **Validation & Interactive Dashboard:** Tracks source quality and occupation labeling accuracy while presenting findings via Streamlit.
