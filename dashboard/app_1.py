@@ -16,7 +16,7 @@ import theme as T
 
 st.set_page_config(page_title="Dashboard kỹ năng IT Việt Nam", layout="wide")
 T.apply(st)
-st.title("Dashboard thị trường kỹ năng IT Việt Nam")   # hiện ngay, trước khi đọc dữ liệu
+st.title("Dashboard đặc điểm yêu cầu kỹ năng IT Việt Nam")   # hiện ngay, trước khi đọc dữ liệu
 
 BASE = Path(__file__).parent
 LEVELS = ["Entry", "Middle", "Senior", "Lead+"]
@@ -40,7 +40,6 @@ TIER_VI_MAP = {"core": "Cốt lõi", "common": "Phổ biến"}
 TIER_COLORS = {"Cốt lõi": T.DARK, "Phổ biến": T.GREEN, "Mở rộng": T.SAGE}
 LANG_MAP = {"English": "Tiếng Anh", "Japanese": "Tiếng Nhật", "Chinese": "Tiếng Trung", "German": "Tiếng Đức"}
 
-
 # ============================================================================= tìm & đọc dữ liệu
 def first_existing(*cands):
     for c in cands:
@@ -48,35 +47,33 @@ def first_existing(*cands):
             return Path(c)
     return None
 
-
 def _default_results():
     p = first_existing(BASE / "results", Path.cwd() / "results", BASE.parent / "results")
     return str(p or BASE / "results")
 
-
 RES = Path(_default_results())
-_ROOTS = [BASE, Path.cwd(), RES.parent]
-JD_PATH = str(BASE / "data" / "derived" / "jd_skill_binary.csv")
-TAX_PATH = str(BASE / "data" / "reference" / "skill_taxonomy.csv")
+#_ROOTS = [BASE, Path.cwd(), RES.parent]
+BASE = Path(__file__).parent          # dashboard/
+ROOT = BASE.parent                    # thư mục gốc dự án
+DERIVED = ROOT / "data" / "derived"
+REFERENCE = ROOT / "data" / "reference"
+JD_PATH = str(DERIVED / "jd_skill_binary.csv")
+TAX_PATH = str(REFERENCE / "skill_taxonomy.csv")
 
 def rq_path(sub, fname):
     return first_existing(RES / sub / fname, RES / fname)
-
 
 @st.cache_data(show_spinner=False)
 def _read_csv(path, mtime):
     return pd.read_csv(path, encoding="utf-8-sig")
 
-
 @st.cache_data(show_spinner=False)
 def _read_xlsx(path, mtime):
     return pd.read_excel(path, sheet_name=None)
 
-
 def load_csv(sub, fname):
     p = rq_path(sub, fname)
     return None if p is None else _read_csv(str(p), p.stat().st_mtime)
-
 
 def load_labels():
     if not TAX_PATH or not Path(TAX_PATH).is_file():
@@ -90,15 +87,12 @@ def load_labels():
         return "skill_" + re.sub(r"[^a-z0-9]+", "_", s).strip("_")
     return {slug(c): str(c) for c in t.canonical}
 
-
 LABELS = load_labels()
-
 
 def lab(x):
     """Tên cột skill -> nhãn hiển thị."""
     key = x if str(x).startswith("skill_") else f"skill_{x}"
     return LABELS.get(key) or str(x).replace("skill_", "").replace("_", " ")
-
 
 def lab_combo(s):
     return " + ".join(lab(p.strip()) for p in str(s).split(" + "))
@@ -242,7 +236,7 @@ def tab_overview():
     l, r = st.columns(2)
     if "expertise_category" in jd.columns:
         v = jd.expertise_category.value_counts().rename_axis("role").reset_index(name="n").iloc[::-1]
-        fig = px.bar(v, x="n", y="role", orientation="h", text="n", title="Số tin theo nhóm nghề",
+        fig = px.bar(v, x="n", y="role", orientation="h", text="n", title="Số tin tuyển dụng theo nhóm nghề",
                      labels={"n": "Số tin", "role": "Nhóm nghề"}, height=bar_h(len(v)))
         fig.update_traces(texttemplate="%{x:,}", textposition="outside", cliponaxis=False,
                           marker_color=T.DARK, hovertemplate="<b>%{y}</b><br>%{x:,} tin<extra></extra>")
@@ -251,7 +245,7 @@ def tab_overview():
     if "source" in jd.columns:
         v = jd.source.value_counts().rename_axis("source").reset_index(name="n")
         v["label"] = v.apply(lambda x: f"{x.n:,}<br>({100 * x.n / v.n.sum():.1f}%)", axis=1)
-        fig = px.bar(v, x="source", y="n", color="source", text="label", title="Số tin theo nguồn thu thập",
+        fig = px.bar(v, x="source", y="n", color="source", text="label", title="Số tin tuyển dụng theo nguồn dữ liệu",
                      color_discrete_sequence=[T.DARK, T.TEAL, T.GREEN, T.SAGE],
                      labels={"n": "Số tin", "source": "Nguồn"}, height=bar_h(len(v) * 3))
         fig.update_traces(textposition="outside", cliponaxis=False,
@@ -266,7 +260,7 @@ def tab_overview():
         fig = px.bar(x, x="expertise_category", y="n", color="source", barmode="stack", custom_data=["share"],
                      color_discrete_sequence=[T.DARK, T.TEAL, T.GREEN, T.SAGE],
                      labels={"expertise_category": "Nhóm nghề", "n": "Số tin", "source": "Nguồn"},
-                     title="Cơ cấu nguồn của từng nhóm nghề", height=460)
+                     title="Cơ cấu nguồn dữ liệu trong từng nhóm nghề", height=460)
         fig.update_traces(hovertemplate="<b>%{x}</b><br>Nguồn: %{fullData.name}<br>"
                                         "%{y:,} tin (%{customdata[0]:.1f}% của nhóm nghề)<extra></extra>")
         show(fig)
@@ -319,15 +313,15 @@ def _rq1_substitutes(cr, role):
     fig.add_trace(go.Scatter(x=s.n, y=labels, mode="markers", name="Thực tế cùng có",
                              marker=dict(color=SUB_RED, size=14), customdata=s.phi,
                              hovertemplate="<b>%{y}</b><br>Thực tế: %{x:,.0f} JD<br>φ = %{customdata:.2f}<extra></extra>"))
-    fig.update_layout(title="Số JD cùng có: thực tế so với kỳ vọng nếu độc lập", height=bar_h(len(s), per=34))
+    fig.update_layout(title="Số JD yêu cầu cả hai kỹ năng: thực tế so với kỳ vọng", height=bar_h(len(s), per=34))
     fig.update_xaxes(title="Số JD", rangemode="tozero")
     fig.update_yaxes(title="Cặp kỹ năng", categoryorder="array", categoryarray=labels[::-1])
     show(fig)
 
     # ---- bảng chi tiết
     st.dataframe(s[["combo", "n", "expected_n_both", "phi"]].rename(columns={
-        "combo": "Cặp kỹ năng", "n": "Số JD cùng có", "expected_n_both": "Số JD kỳ vọng", "phi": "Hệ số phi"}
-    ).round({"Số JD kỳ vọng": 1, "Hệ số phi": 3}), hide_index=True)
+        "combo": "Cặp kỹ năng", "n": "Số JD cùng có", "expected_n_both": "Số JD kỳ vọng", "phi": "Hệ số φ (tương quan)"}
+    ).round({"Số JD kỳ vọng": 1, "Hệ số φ (tương quan)": 3}), hide_index=True)
 
 
 def _first_col(df, names):
@@ -397,9 +391,9 @@ def _rq1_implied(role, sub=None):
                          showlegend=False, hovertemplate="<b>%{y}</b><br>P(B|A) = %{x:.1f}%<extra></extra>"))
     fig.add_trace(go.Scatter(x=[100] * len(d), y=labels, mode="text", text=d.lbl, textposition="middle right",
                              textfont=dict(size=FONT_LABEL), cliponaxis=False, showlegend=False, hoverinfo="skip"))
-    fig.update_layout(barmode="overlay", title="Tỷ lệ JD có kỹ năng A đồng thời yêu cầu kỹ năng B",
+    fig.update_layout(barmode="overlay", title="Khi JD yêu cầu kỹ năng A, bao nhiêu % yêu cầu thêm kỹ năng B?",
                       height=bar_h(len(d), per=34))
-    fig.update_xaxes(range=[0, 100], ticksuffix="%", title="% JD có A cũng có B")
+    fig.update_xaxes(range=[0, 100], ticksuffix="%", title="% JD có A và cũng có B")
     fig.update_yaxes(title="", categoryorder="array", categoryarray=labels[::-1])
     fig = polish(fig)
     fig.update_layout(margin_r=330)
@@ -414,15 +408,14 @@ def tab_rq1():
     core = core.assign(skill_label=core.skill.map(lab))
     core["tier_vi"] = core.tier.map(lambda t: TIER_VI_MAP.get(str(t).strip().lower(), "Mở rộng"))
 
-    # ---------------- thanh bộ lọc
+    # ---------------- thanh bộ lọc chung (nhóm nghề, tầng kỹ năng, top kỹ năng)
     roles = list(core.role.drop_duplicates())
     default_i = next((i for i, r in enumerate(roles) if str(r).strip().lower() == "backend"), 0)
-    f1, f2, f3, f4 = st.columns([1.1, 2, 1, 1])
+    f1, f2, f3 = st.columns([1.1, 2, 1])
     role = f1.selectbox("Chọn nhóm nghề", roles, index=default_i, key="rq1_role")
-    tier_sel = f2.multiselect("Bộ lọc tầng kỹ năng", ["Tất cả"] + list(TIER_OPTIONS),
+    tier_sel = f2.multiselect("Tầng kỹ năng", ["Tất cả"] + list(TIER_OPTIONS),
                               default=["Cốt lõi (Core ≥ 30%)", "Phổ biến (Common 15–30%)"], key="rq1_tiers")
-    top = f3.slider("Số kỹ năng hiển thị", 5, 30, 10, key="rq1_top")
-    topc = f4.slider("Số tổ hợp hiển thị", 5, 30, 12, key="rq1_topc")
+    top = f3.slider("Số kỹ năng hiển thị (Top)", 5, 30, 10, key="rq1_top")
 
     sub = core[core.role == role].copy()
     n = int(sub.n_jobs.iloc[0])
@@ -432,12 +425,12 @@ def tab_rq1():
     cr = combos[combos.role == role].copy() if combos is not None and len(combos) else pd.DataFrame()
     pairs = cr[cr["size"] == 2].sort_values("pct", ascending=False) if len(cr) else cr
 
-    # ---------------- Khối 1: tóm tắt nhanh
-    st.markdown(f"#### 1. Tóm tắt nhanh: {role}")
+    # ---------------- Khối 1: tổng quan nhóm nghề
+    st.markdown(f"#### 1. Tổng quan nhóm nghề: {role}")
     best = sub.sort_values("pct", ascending=False).iloc[0]
     c = st.columns(3)
-    card(c[0], "Số tin có hard skill của nhóm nghề", f"n = {n:,}")
-    card(c[1], "Kỹ năng đứng đầu", best.skill_label, f"xuất hiện trong {best.pct:.1f}% JD")
+    card(c[0], "Số tin có kỹ năng kỹ thuật", f"n = {n:,}")
+    card(c[1], "Kỹ năng được yêu cầu nhiều nhất", best.skill_label, f"xuất hiện trong {best.pct:.1f}% JD")
     if len(pairs):
         p0 = pairs.iloc[0]
         card(c[2], "Tổ hợp 2 kỹ năng phổ biến nhất", lab_combo(p0.skills), f"xuất hiện trong {p0.pct:.1f}% JD")
@@ -445,7 +438,7 @@ def tab_rq1():
         card(c[2], "Tổ hợp 2 kỹ năng phổ biến nhất", "Chưa có", "không đủ dữ liệu tổ hợp")
 
     # ---------------- Khối 2: xếp hạng kỹ năng
-    st.markdown("#### 2. Kỹ năng được yêu cầu nhiều nhất")
+    st.markdown("#### 2. Xếp hạng kỹ năng theo mức độ yêu cầu")
     view = sub[sub.tier_vi.isin(allowed)].sort_values("pct", ascending=False).head(top)
     if view.empty:
         st.info("Không có kỹ năng nào ở tầng đã chọn. Hãy chọn thêm tầng ở bộ lọc phía trên.")
@@ -460,42 +453,51 @@ def tab_rq1():
                      error_x="err_plus", error_x_minus="err_minus", color_discrete_map=TIER_COLORS,
                      category_orders={"skill_label": view.skill_label.tolist()},
                      custom_data=["n_match", "tier_vi", "note_html"],
-                     labels={"pct": "% JD yêu cầu", "skill_label": "Kỹ năng", "tier_vi": "Tầng"},
-                     title=f"{role}: tỷ lệ JD yêu cầu từng kỹ năng (n = {n:,})", height=bar_h(len(view)))
+                     labels={"pct": "% JD yêu cầu kỹ năng", "skill_label": "Kỹ năng", "tier_vi": "Tầng kỹ năng"},
+                     title=f"Tỷ lệ tin tuyển dụng yêu cầu từng kỹ năng theo tầng mức độ của nhóm {role} (n = {n:,})", height=bar_h(len(view)))
         pct_bar_style(fig, min(100, float(view.ci_high_pct.max()) * 1.3), labels=False)
         fig.update_traces(error_x=dict(thickness=1, width=3),
                           hovertemplate="<b>%{y}</b><br>%{x:.1f}% JD yêu cầu<br>Số JD yêu cầu: %{customdata[0]:,.0f}"
-                                        "<br>Tầng: %{customdata[1]}%{customdata[2]}<extra></extra>")
+                                        "<br>Tầng kỹ năng: %{customdata[1]}%{customdata[2]}<extra></extra>")
         ci_labels(fig, view.ci_high_pct, view.skill_label, view.pct)   # số % nằm sau đầu mút đường kẻ
         show(fig)
 
-    # ---------------- Khối 3: tổ hợp
-    st.markdown("#### 3. Tổ hợp kỹ năng thường đi cùng nhau")
+    # ---------------- Khối 3: tổ hợp (bộ lọc ở trên, biểu đồ ở dưới)
+    st.markdown("#### 3. Tổ hợp kỹ năng thường xuất hiện cùng nhau")
     if cr.empty:
-        st.info("Chưa có rq1_combos.csv hoặc không đủ kỹ năng ở tầng core/common để tính tổ hợp.")
+        st.info("Chưa có rq1_combos.csv hoặc không đủ kỹ năng ở tầng Cốt lõi/Phổ biến để tính tổ hợp.")
     else:
-        mode = st.radio("Cách xem", ["Cặp 2 kỹ năng", "Bộ 3 kỹ năng", "Tìm tổ hợp chứa kỹ năng..."],
+        # ---- bộ lọc
+        g1, g2, g3 = st.columns([2, 1, 2])
+        mode = g1.radio("Loại tổ hợp", ["Cặp 2 kỹ năng", "Bộ 3 kỹ năng", "Tổ hợp chứa kỹ năng cụ thể"],
                         horizontal=True, key="rq1_mode")
-        series = {"pct": "Thực tế", "expected_pct": "Kỳ vọng nếu ngẫu nhiên"}
-        if mode == "Tìm tổ hợp chứa kỹ năng...":
-            in_combo = set().union(*[combo_parts(s) for s in cr.skills]) if len(cr) else set()
+        topc = g2.slider("Số tổ hợp hiển thị (Top)", 5, 30, 12, key="rq1_topc")
+        pick = None
+        if mode == "Tổ hợp chứa kỹ năng cụ thể":
+            in_combo = set().union(*[combo_parts(s) for s in cr.skills])
             choices = [s for s in sub.sort_values("pct", ascending=False).skill_label if s in in_combo]
-            if not choices:
-                st.info("Không có kỹ năng nào xuất hiện trong tổ hợp của nhóm nghề này.")
-                pool = cr.iloc[0:0]
-            else:
-                pick = st.selectbox("Kỹ năng muốn tìm (ví dụ Python, Docker)", choices, key="rq1_pick")
-                pool = cr[cr.skills.map(lambda s: pick in combo_parts(s))]
-                st.caption(f"Các tổ hợp (cặp và bộ ba) chứa **{pick}** trong {role}, xếp theo mức phổ biến thực tế.")
+            if choices:
+                pick = g3.selectbox("Kỹ năng cần tìm (ví dụ: Python, Docker)", choices, key="rq1_pick")
+
+        # ---- chuẩn bị dữ liệu
+        series = {"pct": "Tỷ lệ thực tế", "expected_pct": "Kỳ vọng nếu các kỹ năng độc lập"}
+        if mode == "Tổ hợp chứa kỹ năng cụ thể":
+            pool = cr[cr.skills.map(lambda s: pick in combo_parts(s))] if pick else cr.iloc[0:0]
         else:
             size = 2 if mode.startswith("Cặp") else 3
             pool = cr[cr["size"] == size]
             if size == 3 and "expected_pairwise_pct" in pool.columns:
-                series["expected_pairwise_pct"] = "Kỳ vọng nếu chỉ có tương tác cặp"
+                series["expected_pairwise_pct"] = "Kỳ vọng nếu chỉ có tương tác theo cặp"
         cs = pool.sort_values("pct", ascending=False).head(topc).copy()
-        if cs.empty:
+
+        # ---- biểu đồ
+        if mode == "Tổ hợp chứa kỹ năng cụ thể" and not pick:
+            st.info("Không có kỹ năng nào xuất hiện trong tổ hợp của nhóm nghề này.")
+        elif cs.empty:
             st.info("Không có tổ hợp nào đạt ngưỡng hiển thị.")
         else:
+            if pick:
+                st.caption(f"Các tổ hợp (cặp và bộ ba) chứa **{pick}** trong {role}, xếp theo mức phổ biến thực tế.")
             cs["combo"] = cs.skills.map(lab_combo)
             long = cs.melt(id_vars=["combo"], value_vars=[k for k in series if k in cs.columns],
                            var_name="loai", value_name="value")
@@ -504,19 +506,19 @@ def tab_rq1():
             fig = px.bar(long, x="value", y="combo", color="Loại", barmode="group", orientation="h",
                          category_orders={"combo": order, "Loại": list(series.values())},
                          color_discrete_sequence=[T.DARK, T.SAGE, T.TEAL],
-                         labels={"value": "% JD", "combo": "Tổ hợp"},
-                         title=f"{role}: tổ hợp phổ biến nhất (thực tế so với kỳ vọng ngẫu nhiên)",
+                         labels={"value": "% JD chứa tổ hợp", "combo": "Tổ hợp kỹ năng"},
+                         title=f"{role}: các tổ hợp kỹ năng phổ biến nhất (thực tế so với kỳ vọng)",
                          height=bar_h(len(cs) * 2, per=26))
             pct_bar_style(fig, min(100, float(long.value.max()) * 1.2))
             show(fig)
             above = int((cs.pct > cs.expected_pct).sum()) if "expected_pct" in cs.columns else 0
-            st.caption(f"Cột 'Thực tế' cao hơn 'Kỳ vọng' nghĩa là các kỹ năng này đi cùng nhau nhiều hơn mức ngẫu nhiên "
+            st.caption(f"Cột 'Tỷ lệ thực tế' cao hơn 'Kỳ vọng' nghĩa là các kỹ năng này đi cùng nhau nhiều hơn mức ngẫu nhiên "
                        f"({above}/{len(cs)} tổ hợp đang hiển thị).")
 
     # ---------------- Khối 4: chi tiết nâng cao
     with st.expander("Chi tiết nâng cao", expanded=False):
-        t1, t2 = st.tabs(["1. Kỹ năng thay thế nhau (Cạnh tranh stack)",
-                          "2. Quan hệ phụ thuộc cao (Gợi ý mở rộng Taxonomy)"])
+        t1, t2 = st.tabs(["1. Kỹ năng thay thế nhau (hiếm khi đi cùng)",
+                          "2. Kỹ năng đi kèm gần như bắt buộc"])
         with t1:
             _rq1_substitutes(cr, role)
         with t2:
@@ -526,7 +528,7 @@ def tab_rq1():
             "- **Thanh sai số** là khoảng tin cậy Wilson 95% của tỷ lệ JD; số % hiển thị ở cuối thanh sai số.\n"
             "- **Roll-up cha-con**: tỷ lệ của kỹ năng cha (Spring, CI/CD, AWS...) đã gồm cả JD chỉ ghi kỹ năng con.\n"
             "- **Kỳ vọng ngẫu nhiên** = tích các tỷ lệ riêng lẻ nếu các kỹ năng độc lập; với bộ ba còn có mức kỳ vọng nếu chỉ có tương tác theo cặp.\n"
-            "- **Hệ số phi** đo mức đi cùng nhau giữa hai kỹ năng (âm = có xu hướng thay thế nhau).\n"
+            "- **Hệ số φ** đo mức đi cùng nhau giữa hai kỹ năng (âm = có xu hướng thay thế nhau).\n"
             "- P(B|A) rất cao nghĩa là hầu hết JD có A cũng có B.")
 
 
@@ -606,7 +608,7 @@ def tab_rq2():
     ai_metric = next((m for m in tech if "AI/ML" in str(m) or "rộng" in str(m)), tech[0] if tech else None)
     wanted = [("Cloud/DevOps", "Cloud/DevOps"), ("AI/GenAI", ai_metric), ("Tiếng Anh", "Tiếng Anh"), ("Tiếng Nhật", "Tiếng Nhật")]
     wanted = [(shown, raw) for shown, raw in wanted if raw is not None and raw in set(view["metric"])]
-    st.markdown("#### 1. Bức tranh tổng hợp: % JD yêu cầu theo nhóm nghề")
+    st.markdown("#### 1. Ma trận tỷ lệ JD yêu cầu Cloud/DevOps, AI/GenAI và ngoại ngữ theo nhóm nghề")
     if wanted:
         m = view.pivot_table(index="role", columns="metric", values="pct")
         m = m[[raw for _, raw in wanted]]
@@ -621,7 +623,7 @@ def tab_rq2():
         st.info("Chưa đủ dữ liệu để vẽ heatmap tổng hợp.")
 
     # ---------------- Khối 2: 4 phần (cột 1 = nhãn nhóm nghề, cột 2-3-4 = 3 biểu đồ bằng nhau)
-    st.markdown("#### 2. So sánh chi tiết giữa các vai trò")
+    st.markdown("#### 2. Biểu đồ phân bố tỷ lệ yêu cầu theo từng nhóm kỹ năng công nghệ và ngoại ngữ giữa các nhóm nghề")
     any_lang = view["metric"].astype(str).str.startswith("Bất kỳ")
     panels = [
         ("Ngoại ngữ", view[(view["group"] == "Ngoại ngữ") & ~any_lang]),
@@ -641,8 +643,9 @@ def tab_rq2():
     ax = lambda c: fig.layout["xaxis" if c == 1 else f"xaxis{c}"].domain
 
     # tiêu đề từng biểu đồ: căn trái theo mép của subplot
+   # tiêu đề từng biểu đồ: căn trái theo mép của subplot
     for ann, c in zip(fig.layout.annotations, (1, 2, 3)):
-        ann.update(x=ax(c)[0], xanchor="left", y=1.0, yanchor="bottom", font=dict(size=FONT_TITLE))
+        ann.update(x=ax(c)[0], xanchor="left", y=1.08, yanchor="bottom", font=dict(size=FONT_TITLE))
 
     for c, (title, d) in enumerate(panels, start=1):
         if d.empty:
@@ -678,18 +681,30 @@ def tab_rq2():
                 showlegend=False, hoverinfo="skip", cliponaxis=False,
             ), row=1, col=c)
         fig.update_xaxes(range=[0, max_x], title="% JD", automargin=True, row=1, col=c)
-        if has_leg:   # legend riêng của từng biểu đồ, nằm ngay trên subplot, căn trái
-            fig.update_layout(**{leg: dict(orientation="h", x=ax(c)[0], xref="paper", xanchor="left",
-                                           y=1.09, yref="paper", yanchor="bottom", title_text="",
-                                           font=dict(size=FONT_TICK))})
+        if has_leg:
+            leg_x = ax(1)[0] if c == 1 else ax(c)[0]
+            fig.update_layout(**{
+                leg: dict(
+                    orientation="h",
+                    x=leg_x,
+                    xref="paper",
+                    xanchor="left",
+                    y=1.04,
+                    yref="paper",
+                    yanchor="bottom",
+                    title_text="",
+                    font=dict(size=FONT_TICK),
+                )
+            })
 
-    fig.update_layout(height=h, barmode="overlay", showlegend=True, margin=dict(l=10, r=40, t=120, b=60))
+    fig.update_layout(height=h, barmode="overlay", showlegend=True, margin=dict(l=10, r=40, t=145, b=60))
     fig.update_yaxes(range=[-0.55, n_roles - 0.45], automargin=True)
     # nhãn nghề chỉ ở cột đầu, cùng một trục Y với thanh nên luôn thẳng hàng
     fig.update_yaxes(tickmode="array", tickvals=list(range(n_roles)), ticktext=roles_plot,
                      tickfont=dict(size=FONT_TICK, color="#111111"), row=1, col=1)
     st.plotly_chart(fig, theme=None)   # không qua show() để giữ nguyên margin đã đặt
-        
+
+
 # ============================================================================= Trang 4: Kỹ năng theo cấp bậc (RQ3)
 def tab_rq3():
     bl = load_csv("rq3_out", "rq3_by_level.csv")
@@ -699,7 +714,7 @@ def tab_rq3():
     bl = bl.assign(small=as_bool(bl.cell_n_small))
 
     # ---------------- Khối 1: số kỹ năng qua các bậc
-    st.markdown("#### 1. Sự khác biệt về độ rộng kỹ năng ở các cấp bậc")
+    st.markdown("#### 1. Độ rộng kỹ năng thay đổi thế nào theo cấp bậc?")
     metric = "n_hard_skills_dedup" if "n_hard_skills_dedup" in set(bl.metric) else bl.metric.iloc[0]
     d = bl[bl.metric == metric].copy()
     totals = d[d.level == ALL_LV].sort_values("n_jobs", ascending=False)
@@ -722,7 +737,6 @@ def tab_rq3():
         st.caption("Điểm có quá ít JD được ẩn khỏi biểu đồ để tránh gây hiểu nhầm.")
 
     # ---------------- Khối 2: kỹ năng nổi trội ở bậc cao
-        
     st.markdown("#### 2. Cấp bậc cao (Senior / Lead+) có thêm những kỹ năng nào?")
     if lvl is None or lvl.empty:
         st.info("Chưa có rq3_level_skills.csv, hoặc không nhóm nghề nào đủ JD ở cả nhóm bậc thấp và bậc cao.")
@@ -750,8 +764,9 @@ def tab_rq3():
             fig = px.bar(v.iloc[::-1], x="diff_pp", y="skill_label", orientation="h", color="nhom",
                          color_discrete_map={"Chỉ xuất hiện ở bậc cao": T.DARK, "Có ở cả hai nhóm bậc": T.SAGE},
                          custom_data=["pct_low", "pct_high"],
-                         labels={"diff_pp": "Chênh lệch điểm % (cao trừ thấp)", "skill_label": "Kỹ năng", "nhom": ""},
-                         title="Kỹ năng nghiêng về bậc cao", height=bar_h(len(v)))
+                         labels={"diff_pp": "Chênh lệch (điểm %) giữa Senior/Lead+ và Entry/Middle",
+                                 "skill_label": "Kỹ năng", "nhom": ""},
+                         title="Kỹ năng phổ biến hơn ở bậc cao", height=bar_h(len(v)))
             fig.update_traces(texttemplate="+%{x:.1f}", textposition="outside", cliponaxis=False,
                               hovertemplate="<b>%{y}</b><br>Chênh lệch: +%{x:.1f} điểm %<br>"
                                             "Entry/Middle: %{customdata[0]:.1f}% JD<br>Senior/Lead+: %{customdata[1]:.1f}% JD<extra></extra>")
@@ -773,6 +788,7 @@ def tab_rq3():
             fig.update_traces(hovertemplate="<b>%{y}</b><br>%{x}: %{z:.1f}% JD<extra></extra>")
             fig.update_layout(title=TITLE_CENTER, margin=dict(t=MARGIN_T))
             show(fig, r)
+
 
 # ============================================================================= Trang 5: Nhân sự cao cấp theo thành phố (RQ4)
 def tab_rq4():
@@ -806,7 +822,7 @@ def tab_rq4():
     l, r = st.columns(2)
     a = ok.sort_values("n_jobs_in_level", ascending=False).head(topn).sort_values("n_jobs_in_level")
     fig = px.bar(a, x="n_jobs_in_level", y="city", orientation="h", text="n_jobs_in_level",
-                 title=f"(a) Quy mô tuyệt đối: số tin {lbl}",
+                 title=f"(a) Số lượng tin {lbl} theo thành phố",
                  labels={"n_jobs_in_level": "Số tin", "city": "Thành phố"}, height=bar_h(len(a)))
     fig.update_traces(texttemplate="%{x:,}", textposition="outside", cliponaxis=False, marker_color=T.DARK)
     fig.update_xaxes(range=[0, a.n_jobs_in_level.max() * 1.2])
@@ -817,8 +833,9 @@ def tab_rq4():
     fig = px.bar(b, x="pct_of_city_jobs", y="city", orientation="h",
                  category_orders={"city": b.city.tolist()},
                  **(dict(error_x="err_plus", error_x_minus="err_minus") if has_ci else {}),
-                 hover_data=["n_jobs_city_total"], title=f"(b) Tỷ trọng tương đối: % tin của thành phố là {lbl}",
-                 labels={"pct_of_city_jobs": "% tin", "city": "Thành phố", "n_jobs_city_total": "Tổng tin của thành phố"},
+                 hover_data=["n_jobs_city_total"], title=f"(b) Tỷ lệ tin {lbl} trong tổng tin của thành phố",
+                 labels={"pct_of_city_jobs": f"% tin {lbl} của thành phố", "city": "Thành phố",
+                         "n_jobs_city_total": "Tổng tin của thành phố"},
                  height=bar_h(len(b)))
     fig.update_traces(marker_color=T.TEAL)
     if has_ci:
@@ -851,10 +868,10 @@ def tab_rq4():
 # ============================================================================= khung chính + điều hướng
 PAGES = {
     "Tổng quan thị trường": (tab_overview, "Tổng quan về quy mô dữ liệu tuyển dụng IT theo cơ cấu nguồn và các nhóm nghề"),
-    "Kỹ năng & Tổ hợp (RQ1)": (tab_rq1, "Tổ hợp kỹ năng cốt lõi của các ngành nghề IT"),
-    "Mật độ Cloud, AI & Ngoại ngữ (RQ2)": (tab_rq2, "Mật độ phổ biến của Cloud/DevOps, AI/GenAI và ngoại ngữ nhất trong các nhóm nghề."),
-    "Kỹ năng theo cấp bậc (RQ3)": (tab_rq3, "Sự khác biệt về độ rộng kinh nghiệm của các nhóm nghề theo cấp bậc."),
-    "Phân bố nhân sự cao cấp (RQ4)": (tab_rq4, "Thành phố nào tập trung tuyển dụng nhiều nhân sự Senior và Lead+ nhất?"),
+    "Tổ hợp kỹ năng cốt lõi theo nhóm nghề": (tab_rq1, "Tổ hợp kỹ năng cốt lõi của các ngành nghề IT"),
+    "Mật độ Cloud, AI & Ngoại ngữ": (tab_rq2, "Mật độ phổ biến của Cloud/DevOps, AI/GenAI và ngoại ngữ trong các nhóm nghề."),
+    "Kỹ năng theo cấp bậc": (tab_rq3, "Sự khác biệt về độ rộng kinh nghiệm của các nhóm nghề theo cấp bậc."),
+    "Nhân sự cấp cao theo thành phố": (tab_rq4, "Thành phố nào tập trung tuyển dụng nhiều nhân sự Senior và Lead+ nhất?"),
 }
 st.sidebar.title("Danh mục")
 page = st.sidebar.radio("Chọn trang", list(PAGES), label_visibility="collapsed")
