@@ -56,15 +56,8 @@ def _default_results():
 
 RES = Path(_default_results())
 _ROOTS = [BASE, Path.cwd(), RES.parent]
-JD_PATH = str(first_existing(
-    *[r / "data" / "derived" / "jd_skill_binary.csv" for r in _ROOTS],
-    # dự phòng: vị trí cũ
-    *[r / "jd_skill_binary.csv" for r in _ROOTS], BASE / "data" / "jd_skill_binary.csv") or "")
-TAX_PATH = str(first_existing(
-    *[r / "data" / "reference" / n for r in _ROOTS for n in ("skill_taxonomy.csv", "skills_taxonomy.csv")],
-    # dự phòng: vị trí cũ
-    *[r / "skill_taxonomy.csv" for r in _ROOTS], BASE / "data" / "skill_taxonomy.csv") or "")
-
+JD_PATH = str(BASE / "data" / "derived" / "jd_skill_binary.csv")
+TAX_PATH = str(BASE / "data" / "reference" / "skill_taxonomy.csv")
 
 def rq_path(sub, fname):
     return first_existing(RES / sub / fname, RES / fname)

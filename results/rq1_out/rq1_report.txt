@@ -2,14 +2,14 @@ Vị trí: Backend, Frontend, Data Engineer, Data Scientist, AI Engineer
 Nhãn lĩnh vực đã loại khỏi danh sách công nghệ: artificial_intelligence, machine_learning, deep_learning, nlp, computer_vision
 Tầng core: >= 30% JD của vị trí; tầng common: >= 15% (giá trị điểm, CI chỉ để tham khảo)
 Lọc: has_skills = 1 và skills_status = has_hard; đã loại 4 JD chỉ có noise
-Luật cha-con: 10 cặp con -> cha (nguồn: D:\KLTN\kltn-it-skills\data_private\skill_implied_pairs.csv); tỷ lệ skill cha gồm cả JD chỉ ghi skill con
+Luật cha-con: 10 cặp con -> cha (nguồn: danh sách dựng sẵn, đã kiểm chứng P(cha|con) >= 99% (không thấy skill_implied_pairs.csv)); tỷ lệ skill cha gồm cả JD chỉ ghi skill con
 
 ======== Backend: n = 228 JD
   Tầng core: 6 skill
     java                        52.2%  (CI95 45.7-58.6%, n=119)
     microservices               39.9%  (CI95 33.8-46.4%, n=91)  [khái niệm]
     sql                         36.0%  (CI95 30.0-42.4%, n=82)
-    ci_cd                       32.0%  (CI95 26.3-38.3%, n=73)  [gồm cả JD chỉ ghi: github_actions, gitlab_ci, jenkins]
+    ci_cd                       32.0%  (CI95 26.3-38.3%, n=73)  [gồm cả JD chỉ ghi: jenkins, github_actions, gitlab_ci]
     docker                      31.1%  (CI95 25.5-37.4%, n=71)
     spring                      31.1%  (CI95 25.5-37.4%, n=71)  [gồm cả JD chỉ ghi: spring_boot]
   Tầng common: 12 skill (hiển thị 10 đầu)
@@ -58,7 +58,7 @@ Luật cha-con: 10 cặp con -> cha (nguồn: D:\KLTN\kltn-it-skills\data_privat
   Tầng common: 7 skill
     git                         24.8%  (CI95 17.8-33.3%, n=29)
     angular                     21.4%  (CI95 14.9-29.6%, n=25)
-    ci_cd                       17.1%  (CI95 11.3-24.9%, n=20)  [gồm cả JD chỉ ghi: github_actions, gitlab_ci, jenkins]
+    ci_cd                       17.1%  (CI95 11.3-24.9%, n=20)  [gồm cả JD chỉ ghi: jenkins, github_actions, gitlab_ci]
     next_js                     17.1%  (CI95 11.3-24.9%, n=20)
     graphql                     17.1%  (CI95 11.3-24.9%, n=20)
     vue                         15.4%  (CI95 10.0-23.0%, n=18)
@@ -94,14 +94,14 @@ Luật cha-con: 10 cặp con -> cha (nguồn: D:\KLTN\kltn-it-skills\data_privat
     python                      70.3%  (CI95 63.7-76.2%, n=142)
     etl_elt                     53.0%  (CI95 46.1-59.7%, n=107)
     spark                       43.6%  (CI95 36.9-50.5%, n=88)
-    data_warehouse              43.1%  (CI95 36.4-50.0%, n=87)  [khái niệm]  [gồm cả JD chỉ ghi: bigquery, redshift, snowflake]
+    data_warehouse              43.1%  (CI95 36.4-50.0%, n=87)  [khái niệm]  [gồm cả JD chỉ ghi: redshift, bigquery, snowflake]
     aws                         39.6%  (CI95 33.1-46.5%, n=80)  [gồm cả JD chỉ ghi: redshift]
     azure                       31.7%  (CI95 25.7-38.4%, n=64)
     airflow                     31.7%  (CI95 25.7-38.4%, n=64)
   Tầng common: 10 skill
     gcp                         29.7%  (CI95 23.8-36.3%, n=60)  [gồm cả JD chỉ ghi: bigquery]
     kafka                       29.2%  (CI95 23.4-35.8%, n=59)
-    ci_cd                       20.8%  (CI95 15.8-26.9%, n=42)  [gồm cả JD chỉ ghi: github_actions, gitlab_ci, jenkins]
+    ci_cd                       20.8%  (CI95 15.8-26.9%, n=42)  [gồm cả JD chỉ ghi: jenkins, github_actions, gitlab_ci]
     dbt                         20.8%  (CI95 15.8-26.9%, n=42)
     java                        19.3%  (CI95 14.5-25.3%, n=39)
     data_lake                   17.3%  (CI95 12.7-23.1%, n=35)  [khái niệm]
