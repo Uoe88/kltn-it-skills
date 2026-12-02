@@ -18,7 +18,7 @@ importlib.reload(T)
 
 st.set_page_config(page_title="Phân tích kỹ năng IT Việt Nam", layout="wide")
 T.apply(st)
-st.title("Phân tích thị trường kỹ năng IT Việt Nam")   # hiện ngay, trước khi đọc dữ liệu
+st.title("Phân tích đặc điểm yêu cầu và tổ hợp kỹ năng tuyển dụng IT tại Việt Nam")   
 
 BASE = Path(__file__).parent
 LEVELS = ["Entry", "Middle", "Senior", "Lead+"]
@@ -217,16 +217,20 @@ def card(col, label, value, sub="", height=None):
         height = 132 if sub else 104
     try:
         box = col.container(border=True, height=height)
-    except TypeError:       # Streamlit cũ không hỗ trợ height
+    except TypeError:
         box = col.container(border=True)
     with box:
-        st.caption(label)
         st.markdown(
-            f'<div style="font-size:1.32rem;font-weight:600;line-height:1.25;color:{T.DARK};margin:2px 0 4px 0">{value}</div>',
+            f'<div style="text-align:center;color:#6b7280;font-size:0.95rem;">{label}</div>'
+            f'<div style="font-size:1.65rem;font-weight:700;line-height:1.2;'
+            f'color:{T.DARK};margin:4px 0;text-align:center;">{value}</div>',
             unsafe_allow_html=True,
         )
         if sub:
-            st.caption(sub)
+            st.markdown(
+                f'<div style="text-align:center;color:#6b7280;font-size:0.88rem;">{sub}</div>',
+                unsafe_allow_html=True,
+            )
 
 
 def methods(md):
@@ -484,21 +488,17 @@ def tab_rq1():
     core = core.assign(skill_label=core.skill.map(lab))
     core["tier_vi"] = core.tier.map(lambda t: TIER_VI_MAP.get(str(t).strip().lower(), "Mở rộng"))
 
-    # ---------------- thanh bộ lọc
+    # ---------------- thanh bộ lọc (chỉ còn nhóm nghề ở trên cùng)
     roles = list(core.role.drop_duplicates())
     default_i = next((i for i, r in enumerate(roles) if str(r).strip().lower() == "backend"), 0)
-    f1, f2, f3, f4 = st.columns([1.0, 2.2, 0.9, 0.9], vertical_alignment="top")
+    f1, _ = st.columns([1.2, 2.8], vertical_alignment="top")
     role = f1.selectbox("Chọn nhóm nghề", roles, index=default_i, key="rq1_role")
-    tier_sel = f2.multiselect("Bộ lọc tầng kỹ năng", ["Tất cả"] + list(TIER_OPTIONS),
-                              default=["Cốt lõi (Core ≥ 30%)", "Phổ biến (Common 15–30%)"], key="rq1_tiers")
-    top = f3.slider("Số kỹ năng hiển thị", 5, 30, 10, key="rq1_top")
-    topc = f4.slider("Số tổ hợp hiển thị", 5, 30, 12, key="rq1_topc")
 
     sub = core[core.role == role].copy()
     n = int(sub.n_jobs.iloc[0])
     if "role_n_below_small_n" in sub.columns and bool(as_bool(sub.role_n_below_small_n).iloc[0]):
         st.warning(f"{role} chỉ có {n} JD có hard skill: tỷ lệ dao động mạnh, chỉ nên đọc để tham khảo.")
-    allowed = set(TIER_OPTIONS.values()) if (not tier_sel or "Tất cả" in tier_sel) else {TIER_OPTIONS[t] for t in tier_sel}
+
     cr = combos[combos.role == role].copy() if combos is not None and len(combos) else pd.DataFrame()
     pairs = cr[cr["size"] == 2].sort_values("pct", ascending=False) if len(cr) else cr
 
@@ -514,8 +514,31 @@ def tab_rq1():
     else:
         card(c[2], "Tổ hợp 2 kỹ năng phổ biến nhất", "Chưa có", "không đủ dữ liệu tổ hợp", height=132)
 
-    # ---------------- Khối 2: xếp hạng kỹ năng
+    # ---------------- Khối 2: xếp hạng kỹ năng (kèm bộ lọc tầng kỹ năng)
     st.markdown("#### 2. Xếp hạng kỹ năng theo tỷ lệ yêu cầu")
+    flt_col, s_col = st.columns([2.4, 1], vertical_alignment="bottom")
+    with flt_col:
+        tier_sel = st.multiselect(
+            "Bộ lọc tầng kỹ năng",
+            ["Tất cả"] + list(TIER_OPTIONS),
+            default=["Cốt lõi (Core ≥ 30%)", "Phổ biến (Common 15–30%)"],
+            key="rq1_tiers",
+        )
+    allowed = (
+        set(TIER_OPTIONS.values())
+        if (not tier_sel or "Tất cả" in tier_sel)
+        else {TIER_OPTIONS[t] for t in tier_sel}
+    )
+    avail = int(sub.tier_vi.isin(allowed).sum())
+    with s_col:
+        top = top_n("Số kỹ năng hiển thị", avail, 10, "rq1_top", lo=5)
+
+    st.markdown(
+        f'<div style="font-size:{FONT_TITLE}px;color:{T.DARK};padding:4px 0 6px 0;">'
+        f'Tỷ lệ xuất hiện của các kỹ năng trong tin tuyển dụng nhóm ngành {role} (n = {n:,})</div>',
+        unsafe_allow_html=True,
+    )
+
     view = sub[sub.tier_vi.isin(allowed)].sort_values("pct", ascending=False).head(top)
     if view.empty:
         st.info("Không có kỹ năng nào ở tầng đã chọn. Hãy chọn thêm tầng ở bộ lọc phía trên.")
@@ -531,7 +554,7 @@ def tab_rq1():
                      category_orders={"skill_label": view.skill_label.tolist()},
                      custom_data=["n_match", "tier_vi", "note_html"],
                      labels={"pct": "% JD yêu cầu", "skill_label": "Kỹ năng", "tier_vi": "Tầng"},
-                     title=f"{role}: tỷ lệ tin tuyển dụng yêu cầu theo kỹ năng (n = {n:,})", height=bar_h(len(view)))
+                     height=bar_h(len(view)))
         pct_bar_style(fig, max(float(view.ci_high_pct.max()) * 1.22, 20.0), labels=False)
         fig.update_traces(error_x=dict(thickness=1, width=3),
                           hovertemplate="<b>%{y}</b><br>%{x:.1f}% JD yêu cầu<br>Số JD yêu cầu: %{customdata[0]:,.0f}"
@@ -544,8 +567,10 @@ def tab_rq1():
     if cr.empty:
         st.info("Chưa có rq1_combos.csv hoặc không đủ kỹ năng ở tầng core/common để tính tổ hợp.")
     else:
-        mode = st.radio("Cách xem", ["Cặp 2 kỹ năng", "Bộ 3 kỹ năng", "Tìm tổ hợp chứa kỹ năng..."],
+        m1, m2 = st.columns([2.4, 1], vertical_alignment="bottom")
+        mode = m1.radio("Cách xem", ["Cặp 2 kỹ năng", "Bộ 3 kỹ năng", "Tìm tổ hợp chứa kỹ năng..."],
                         horizontal=True, key="rq1_mode")
+        topc = m2.slider("Số tổ hợp hiển thị", 5, 30, 12, key="rq1_topc")
         series = {"pct": "Thực tế", "expected_pct": "Kỳ vọng nếu ngẫu nhiên"}
         if mode == "Tìm tổ hợp chứa kỹ năng...":
             in_combo = set().union(*[combo_parts(s) for s in cr.skills]) if len(cr) else set()
@@ -779,7 +804,7 @@ def tab_rq3():
     totals = d[d.level == ALL_LV].sort_values("n_jobs", ascending=False)
     top_roles = totals.role.head(MIN_TOP_ROLES).tolist() or d.role.drop_duplicates().head(MIN_TOP_ROLES).tolist()
     c1, c2 = st.columns([3, 1])
-    sel_roles = c1.multiselect("Chọn nhóm nghề để so sánh", list(d.role.drop_duplicates()), default=top_roles, key="rq3_roles")
+    sel_roles = c1.multiselect("Chọn các nhóm nghề để so sánh", list(d.role.drop_duplicates()), default=top_roles, key="rq3_roles")
     stat_name = c2.radio("Thống kê", ["Trung bình", "Trung vị"], horizontal=True, key="rq3_stat")
     stat = "mean" if stat_name == "Trung bình" else "median"
     lv = d[d.level.isin(LEVELS) & d.role.isin(sel_roles) & ~d.small].copy()
@@ -919,31 +944,37 @@ def tab_rq4():
 
 # ============================================================================= khung chính + điều hướng
 PAGES = {
-    "Tổng quan thị trường": (
+    "Tổng quan": (
         tab_overview,
+        "Tổng quan dữ liệu tuyển dụng quý 3",
         "Quy mô mẫu tin tuyển dụng IT theo nguồn thu thập và cơ cấu nhóm nghề",
     ),
     "Kỹ năng & Tổ hợp": (
         tab_rq1,
-        "Phân tầng kỹ năng kỹ thuật và mức độ kết hợp công nghệ theo từng nhóm nghề",
+        "Kỹ năng & Tổ hợp",
+        "Phân tích kỹ năng phổ biến, tổ hợp kỹ năng cốt lõi của các nhóm nghề",
     ),
     "Mật độ Cloud, AI & Ngoại ngữ": (
         tab_rq2,
+        "Mật độ Cloud, AI & Ngoại ngữ",
         "Mức độ phổ biến của Cloud/DevOps, AI/GenAI và yêu cầu ngoại ngữ giữa các nhóm nghề",
     ),
     "Kỹ năng theo cấp bậc": (
         tab_rq3,
+        "Kỹ năng theo cấp bậc",
         "Chiều rộng danh mục kỹ năng và các kỹ năng phân hóa theo cấp bậc nhân sự",
     ),
     "Phân bố nhân sự cao cấp": (
         tab_rq4,
+        "Phân bố nhân sự cấp cao",
         "Mức độ tập trung nhu cầu tuyển dụng nhân sự cấp cao (Senior / Lead+) theo thành phố",
     ),
 }
+
 st.sidebar.title("Danh mục")
 page = st.sidebar.radio("Chọn trang", list(PAGES), label_visibility="collapsed")
-fn, desc = PAGES[page]
-st.header(page)
+fn, page_title, desc = PAGES[page]
+st.header(page_title)
 st.caption(desc)
 try:
     fn()
