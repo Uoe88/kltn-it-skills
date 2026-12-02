@@ -273,7 +273,7 @@ def tab_overview():
     if "expertise_category" in jd.columns:
         card(c[1], "Số nhóm nghề", f"{int(jd.expertise_category.nunique())}")
     if "skills_status" in jd.columns:
-        card(c[2], "Tỷ lệ tin có Hard Skill", f"{100 * (jd.skills_status == 'has_hard').mean():.1f}%")
+        card(c[2], "Tỷ lệ tin có chứa kỹ năng chuyên môn", f"{100 * (jd.skills_status == 'has_hard').mean():.1f}%")
     if "city" in jd.columns:
         card(c[3], "Số tỉnh/thành phố", f"{int(jd.city.nunique())}")
 
@@ -346,7 +346,7 @@ def tab_overview():
         fig.update_yaxes(range=[0, role_totals.max() * 1.12])
         show(fig)
 
-    methods("- **Tin có Hard Skill**: tin có ít nhất một kỹ năng kỹ thuật được nhận diện (`skills_status = has_hard`).\n"
+    methods("- **Tin có kỹ năng chuyên môn**: tin có ít nhất một kỹ năng kỹ thuật được nhận diện (`skills_status = has_hard`).\n"
             "- Tỷ lệ phần trăm ở biểu đồ nguồn tính trên tổng số tin của toàn bộ tập dữ liệu.")
 
 
@@ -535,7 +535,7 @@ def tab_rq1():
 
     st.markdown(
         f'<div style="font-size:{FONT_TITLE}px;color:{T.DARK};padding:4px 0 6px 0;">'
-        f'Tỷ lệ xuất hiện của các kỹ năng trong tin tuyển dụng nhóm ngành {role} (n = {n:,})</div>',
+        f'Thống kê tỷ lệ xuất hiện của các kỹ năng trong tin tuyển dụng nhóm ngành {role} (n = {n:,})</div>',
         unsafe_allow_html=True,
     )
 
@@ -701,7 +701,7 @@ def tab_rq2():
     ai_metric = next((m for m in tech if "AI/ML" in str(m) or "rộng" in str(m)), tech[0] if tech else None)
     wanted = [("Cloud/DevOps", "Cloud/DevOps"), ("AI/GenAI", ai_metric), ("Tiếng Anh", "Tiếng Anh"), ("Tiếng Nhật", "Tiếng Nhật")]
     wanted = [(shown, raw) for shown, raw in wanted if raw is not None and raw in set(view["metric"])]
-    st.markdown("#### 1. Tổng hợp tỷ lệ yêu cầu Cloud, AI và Ngoại ngữ theo nhóm nghề")
+    st.markdown("#### 1. Thống kê tỷ lệ yêu cầu Cloud, AI và Ngoại ngữ theo nhóm nghề")
     if wanted:
         m = view.pivot_table(index="role", columns="metric", values="pct")
         m = m[[raw for _, raw in wanted]]
@@ -848,7 +848,7 @@ def tab_rq3():
                          color_discrete_map={"Chỉ xuất hiện ở bậc cao": T.DARK, "Có ở cả hai nhóm bậc": T.SAGE},
                          custom_data=["pct_low", "pct_high"],
                          labels={"diff_pp": "Chênh lệch điểm % (cao trừ thấp)", "skill_label": "Kỹ năng", "nhom": ""},
-                         title="Chênh lệch tỷ lệ yêu cầu theo nhóm bậc (điểm %)", height=pair_h)
+                         title="Chênh lệch tỷ lệ yêu cầu kỹ năng giữa 2 nhóm bậc (điểm %)", height=pair_h)
             fig.update_traces(texttemplate="+%{x:.1f}", textposition="outside", cliponaxis=False,
                               hovertemplate="<b>%{y}</b><br>Chênh lệch: +%{x:.1f} điểm %<br>"
                                             "Entry/Middle: %{customdata[0]:.1f}% JD<br>Senior/Lead+: %{customdata[1]:.1f}% JD<extra></extra>")
@@ -861,7 +861,7 @@ def tab_rq3():
             heat = v.set_index("skill_label")[cols]
             heat.columns = [c.replace("pct_", "") for c in cols]
             fig = px.imshow(heat.round(1), aspect="auto", text_auto=".0f", color_continuous_scale=T.SEQ,
-                            labels=dict(color="% JD", x="", y=""), title="Tỷ lệ yêu cầu chi tiết theo từng cấp bậc (%)", height=pair_h)
+                            labels=dict(color="% JD", x="", y=""), title="Tỷ lệ yêu cầu kỹ năng chi tiết theo từng cấp bậc (%)", height=pair_h)
             fig.update_xaxes(side="top")
             fig.update_traces(hovertemplate="<b>%{y}</b><br>%{x}: %{z:.1f}% JD<extra></extra>")
             fig = polish(fig, title_x=0.5, margin_t=pair_t, margin_b=pair_b, margin_r=30)
