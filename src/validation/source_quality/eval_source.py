@@ -15,7 +15,7 @@ Output:
 - ky_nang_vang: Danh sách kỹ năng không xuất hiện ở một số nguồn.
 
 Chay:
-  python src/source_quality/eval_source.py --input data/derived/jd_skill_binary.csv --query "skills_status == 'has_hard'"
+  python src/validation/source_quality/eval_source.py --input data/derived/jd_skill_binary.csv --query "skills_status == 'has_hard'"
 """
 import argparse
 import itertools
