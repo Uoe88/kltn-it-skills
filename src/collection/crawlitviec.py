@@ -1,8 +1,15 @@
 """
 ITviec Job Crawler 
 
-Cách chạy: python crawlitviec.py -o itviecraw.csv --max-pages 2 --limit 5 --expertise "Backend" --from-date 25/10/2026 --to-date 23/11/2026 --append
-
+Cách chạy: 
+    python src/collection/crawlitviec.py --max-pages 2 --limit 5 --expertise "Backend" --from-date 25/10/2026 --to-date 23/11/2026 --append
+Trong đó:
+    --expertise: tên domain (nhóm nghề) hoặc từ khóa tìm kiếm, có thể dùng alias (xem DOMAIN_ALIASES)
+    --max-pages: số trang tối đa mỗi từ khóa (mỗi trang ~20 job)
+    --limit: số lượng job tối đa muốn crawl cho mỗi từ khóa (để None nếu muốn crawl tất cả)
+    --from-date và --to-date: ngày tháng theo định dạng dd/mm/yyyy, lọc job theo "Ngày đăng"
+    --append: thêm dữ liệu vào file CSV nếu đã tồn tại, nếu không có thì sẽ ghi đè
+    Kết quả được lưu mặc định ở data/raw/itviec.csv
 """
 
 from __future__ import annotations
@@ -495,10 +502,8 @@ def extract_salary(soup: BeautifulSoup, job_schema: dict[str, Any]) -> str:
             val = f"{value} {currency}".strip()
             if val and not _is_salary_locked(val):
                 return val
-
-    # Không tìm được mức lương thật ở bất kỳ nguồn nào (job này khóa
-    # lương sau đăng nhập) -> để trống thay vì lưu thông báo khóa lương.
-    return ""
+    # lương sau đăng nhập) -> Thỏa thuận
+    return "Thỏa thuận"
 
 
 def extract_experience(soup: BeautifulSoup, description_raw: str = "") -> str:
@@ -1148,11 +1153,12 @@ def crawl_by_expertise(
 # ============================================================
 # MAIN ENTRYPOINT
 # ============================================================
-
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_OUTPUT = PROJECT_ROOT / "data" / "raw" / "itviec.csv"
 def main():
     parser = argparse.ArgumentParser(description="Crawl Raw Jobs từ ITviec")
     parser.add_argument("url", nargs="?", default=DEFAULT_URL, help="URL search hoặc URL job detail")
-    parser.add_argument("-o", "--output", type=Path, default=Path("itviecraw.csv"), help="Output CSV Path")
+    parser.add_argument("-o", "--output", type=Path, default=DEFAULT_OUTPUT, help="Output CSV Path")
     parser.add_argument("--max-pages", type=int, help="Số trang tối đa")
     parser.add_argument(
         "--limit", type=int,

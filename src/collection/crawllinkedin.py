@@ -1,32 +1,34 @@
 """
 LinkedIn (LNK).
-    python crawllinkedin.py -o raw_jobs_linkedin.csv --category "Backend" --max-pages 5 --delay 4 
-        --from-date 20/10/2026 --to-date 30/10/2026 --append
-    Phase 0 — CONFIG                      : hằng số, từ khóa, alias domain
-    Phase 1 — ID, URL & TEXT HELPERS      : chuẩn hóa định danh, URL, văn bản
-    Phase 2 — NETWORK & DATE HANDLING     : session, retry/rate-limit, ngày tháng
-    Phase 3 — SEARCH PARSING & DETAIL     : đọc trang tìm kiếm, bóc tách chi tiết JD
-    Phase 4 — STORAGE, DEDUP, REPORT & ORCHESTRATION : lưu CSV, khử trùng, điều phối
-    Phase 5 — CLI & MAIN ENTRYPOINT       : đọc tham số dòng lệnh và chạy
+Cách chạy:
+    python src/collection/crawllinkedin.py --authorized-access --expertise "Backend" --max-pages 5 --delay 4 --from-date 20/11/2026  --to-date 04/12/2026 --append
+Trong đó:
+    --authorized-access: dùng cookie đã đăng nhập LinkedIn để truy cập nhiều hơn (không có thì bỏ)
+    --expertise: tên domain (nhóm nghề) hoặc từ khóa tìm kiếm, có thể dùng alias (xem DOMAIN_ALIASES)
+    --max-pages: số trang tối đa mỗi từ khóa (mỗi trang ~25 job)
+    --delay: thời gian chờ giữa các request (giây)
+    --from-date và --to-date: ngày tháng theo định dạng dd/mm/yyyy, lọc job theo "Date posted"
+    --append: thêm dữ liệu vào file CSV nếu đã tồn tại, nếu không có thì sẽ ghi đè
+    Kết quả được lưu mặc định ở data/raw/linkedin.csv
 """
 from __future__ import annotations
 
 import argparse
 import csv
 import json
-import random
+import math
 import re
 import sys
 import time
+from contextlib import contextmanager
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import Any, Callable
 from urllib.parse import urlencode, urlparse
-
+import hashlib
 import requests
 from bs4 import BeautifulSoup
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
 
 
 # ============================================================
@@ -42,17 +44,11 @@ DEFAULT_GEO_ID = "104195383"
 
 # Regex nhận diện job_id dạng số (>= 8 chữ số)
 JOB_ID_RE = re.compile(r"(\d{8,})")
-LINKEDIN_RETENTION_DAYS = 30
-
-# Ngưỡng dừng sớm cho MỘT từ khóa: 10 thẻ/trang -> 3 trang liên tiếp
-# toàn tin cũ hơn --from-date thì dừng (kết quả đã sắp theo ngày mới nhất).
-STALE_LIMIT = 30
-
-# chỉ có đúng 3 mốc lọc "Date posted": Past 24 hours / Past week / Past
+# Các mốc lọc "Date posted" trên giao diện, không phải thời hạn lưu tin.
 TPR_PRESETS: list[tuple[int, str]] = [
     (1, "r86400"),      # Past 24 hours
     (7, "r604800"),     # Past week
-    (30, "r2592000"),   # Past month — mốc XA NHẤT còn tin cậy
+    (30, "r2592000"),   # Past month
 ]
 
 # Danh sách từ khóa tìm kiếm tương ứng với từng domain (nhóm nghề)
@@ -180,16 +176,6 @@ DOMAIN_ALIASES: dict[str, str] = {
     "qa/tester": "QA/Tester",
 }
 
-# Các User-Agent xoay vòng để giảm nguy cơ bị chặn
-USER_AGENTS = [
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36",
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
-    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
-]
-
 # Thứ tự cột của file CSV đầu ra
 FIELDNAMES = [
     "job_id", "source_id", "job_title", "company_name", "level",
@@ -238,6 +224,14 @@ def clean_block(value: str) -> str:
         text = "'" + text
     return text
 
+HASH_ID_LEN = 16  # 16 ký tự hex = 64 bit
+def make_job_id(linkedin_id: str) -> str:
+    """Tạo job_id ổn định từ ID số LinkedIn: LNK_<hash>.
+    Cùng một job luôn cho cùng một job_id giữa các lần chạy."""
+    if not linkedin_id:
+        return ""
+    digest = hashlib.sha256(f"{SOURCE_ID}:{linkedin_id}".encode("utf-8")).hexdigest()
+    return f"{SOURCE_ID}_{digest[:HASH_ID_LEN]}"
 
 def extract_job_id(value: str) -> str:
     """Lấy job_id dạng số từ URL (/jobs/view/...-4012345678) hoặc từ
@@ -262,11 +256,15 @@ def canonical_job_url(job_id: str) -> str:
     """Dựng URL chuẩn `.../jobs/view/<job_id>`; trả "" nếu thiếu job_id."""
     return f"{BASE_URL}/jobs/view/{job_id}" if job_id else ""
 
-
+LEGACY_ID_RE = re.compile(rf"^{SOURCE_ID}_(\d{{8,}})$")
 def job_key(job_url: str = "", job_id: str = "") -> str:
-    """Khóa nhận diện DUY NHẤT của một job = ID số của LinkedIn (lấy từ URL,
-    dự phòng từ job_id dạng 'LNK_<id>'). Dùng để chống trùng ở mọi bước."""
-    return extract_job_id(job_url) or extract_job_id(job_id)
+    """Khóa duy nhất = ID số LinkedIn, lấy từ URL. Chỉ dự phòng bằng job_id
+    khi nó là định dạng cũ LNK_<số>; job_id dạng hash KHÔNG chứa ID số."""
+    key = extract_job_id(job_url)
+    if key:
+        return key
+    match = LEGACY_ID_RE.match(job_id or "")
+    return match.group(1) if match else ""
 
 
 def build_search_url(
@@ -302,103 +300,84 @@ def build_detail_url(job_id: str) -> str:
 # ============================================================
 
 class RateLimited(Exception):
-    """Báo hiệu LinkedIn đang giới hạn/từ chối yêu cầu (HTTP 429/999 hoặc
-    trang rỗng bất thường liên tiếp) — cần dừng hoặc nghỉ lâu."""
+    """LinkedIn giới hạn số request. Dừng phiên."""
 
 
-def make_session() -> requests.Session:
-    """Tạo requests.Session dùng chung: retry tự động cho lỗi 5xx (chỉ GET),
-    header giống trình duyệt, User-Agent chọn ngẫu nhiên."""
-    session = requests.Session()
-    retries = Retry(
-        total=3,
-        backoff_factor=1.5,
-        status_forcelist=(500, 502, 503, 504),
-        allowed_methods=("GET",),
-        raise_on_status=False,
-    )
-    session.mount("https://", HTTPAdapter(max_retries=retries))
-    session.headers.update(
-        {
-            "User-Agent": random.choice(USER_AGENTS),
-            "Accept-Language": "en-US,en;q=0.9,vi;q=0.8",
-            "Accept": (
-                "text/html,application/xhtml+xml,"
-                "application/xml;q=0.9,*/*;q=0.8"
-            ),
-            "X-Requested-With": "XMLHttpRequest",
-        }
-    )
+class AccessDenied(RateLimited):
+    """LinkedIn từ chối truy cập hoặc yêu cầu xác thực. Cũng phải dừng phiên."""
+
+
+class UnexpectedPage(Exception):
+    """Phản hồi HTTP không có cấu trúc HTML hoặc dữ liệu job cần thiết."""
+
+
+class CrawlSession(requests.Session):
+    """Giữ khoảng cách tối thiểu giữa mọi request, kể cả khi đổi phase."""
+
+    def __init__(self, delay: float):
+        super().__init__()
+        self.delay = delay
+        self.next_request = 0.0
+
+    def get(self, url, **kwargs):
+        wait = self.next_request - time.monotonic()
+        if wait > 0:
+            time.sleep(wait)
+        try:
+            return super().get(url, **kwargs)
+        finally:
+            self.next_request = time.monotonic() + self.delay
+
+
+def make_session(delay: float = 4.0) -> requests.Session:
+    """Tạo session với định danh cố định, dùng chung cho tìm kiếm và chi tiết."""
+    session = CrawlSession(delay)
+    session.headers.update({
+        "User-Agent": "Onegai-JobResearch/1.0",
+        "Accept-Language": "en-US,en;q=0.9,vi;q=0.8",
+        "Accept": "text/html,application/xhtml+xml",
+    })
     return session
 
 
-def fetch_html(
-    url: str,
-    session: requests.Session,
-    *,
-    max_429: int = 3,
-) -> str:
-    """HTTP GET lấy HTML, trả về `response.text`.
+def fetch_html(url: str, session: requests.Session) -> str:
+    """Đọc HTML và ghi chẩn đoán HTTP. Dừng ngay khi bị giới hạn truy cập."""
+    try:
+        response = session.get(url, timeout=30, allow_redirects=False)
+    except requests.RequestException as error:
+        print(f"  [MẠNG] {type(error).__name__}: {url}: {error}", file=sys.stderr)
+        raise
 
-    - Lỗi SSL/kết nối/timeout: tối đa 3 lần thử lại, nghỉ tăng dần, và dựng
-      session mới ở mỗi lần thử.
-    - HTTP 429/999 (LinkedIn chặn bot): nghỉ 30s rồi gấp đôi mỗi lần, đổi
-      User-Agent; quá `max_429` lần thì ném RateLimited.
-    - Mã lỗi khác: raise_for_status() ném requests.HTTPError."""
-    wait = 30.0
-    attempt_net = 0
-    for attempt in range(max_429 + 1):
-        try:
-            response = session.get(url, timeout=30)
-        except (
-            requests.exceptions.SSLError,
-            requests.exceptions.ConnectionError,
-            requests.exceptions.Timeout,
-        ) as exc:
-            # Lỗi kết nối/SSL/timeout => thử lại với thời gian nghỉ tăng dần
-            attempt_net += 1
-            if attempt_net > 3:
-                raise
-            sleep_s = 4.0 * (2 ** (attempt_net - 1)) + random.uniform(1.0, 3.0)
-            print(
-                f"  [NET/SSL RETRY] {type(exc).__name__} (lần"
-                f" {attempt_net}/{3}), nghỉ {sleep_s:.1f}s...",
-                file=sys.stderr,
-            )
-            try:
-                session.close()
-            except Exception:
-                pass
-            session = make_session()
-            time.sleep(sleep_s)
-            continue
-
-        # 999 là mã "Request denied" riêng của LinkedIn cho bot.
-        if response.status_code in (429, 999):
-            if attempt == max_429:
-                raise RateLimited(
-                    f"HTTP {response.status_code} sau {max_429} lần chờ: {url}"
-                )
-            print(
-                f"  [RATE LIMIT] HTTP {response.status_code}, nghỉ {wait:.0f}s "
-                f"rồi thử lại ({attempt + 1}/{max_429})...",
-                file=sys.stderr,
-            )
-            time.sleep(wait)
-            wait *= 2
-            # Đổi User-Agent cho lần thử sau
-            session.headers["User-Agent"] = random.choice(USER_AGENTS)
-            continue
-
-        response.raise_for_status()
-        return response.text
-
-    raise RateLimited(f"Không lấy được: {url}")
+    status = response.status_code
+    location = response.headers.get("Location", "")
+    media_type = response.headers.get("Content-Type", "").split(";", 1)[0].lower()
+    retry_after = response.headers.get("Retry-After", "")
+    print(
+        f"  [HTTP] {status} {url} type={media_type or '-'} "
+        f"bytes={len(response.content)} redirect={urlparse(location).path or '-'} "
+        f"retry_after={retry_after or '-'}",
+        file=sys.stderr,
+    )
+    access_path = urlparse(location).path.lower().split("/")
+    auth_redirect = any(
+        part in {"authwall", "login", "signin", "sign-in", "signup", "checkpoint", "challenge"}
+        for part in access_path
+    )
+    if status == 429:
+        raise RateLimited(f"HTTP 429, Retry-After={retry_after or '-'}: {url}")
+    if status in (401, 403, 999) or (300 <= status < 400 and auth_redirect):
+        raise AccessDenied(f"HTTP {status}: {url}")
+    response.raise_for_status()
+    if not 200 <= status < 300:
+        raise UnexpectedPage(f"HTTP {status}: chuyển hướng ngoài dự kiến: {url}")
+    if media_type and media_type not in {"text/html", "application/xhtml+xml"}:
+        raise UnexpectedPage(f"Content-Type ngoài dự kiến: {media_type}: {url}")
+    return response.text
 
 
 # Cụm thời gian tương đối: "2 weeks ago", "3 ngày trước", ...
 _RELATIVE_TIME_RE = re.compile(
-    r"(\d+)\s*(hours?|giờ|days?|ngày|weeks?|tuần|months?|tháng)"
+    r"\b(\d{1,4})\s*(minutes?|phút|hours?|giờ|days?|ngày|weeks?|tuần|months?|tháng)\b"
 )
 
 
@@ -426,7 +405,9 @@ def parse_posted_date(raw: str, reference: datetime | None = None) -> date | Non
         amount = int(match.group(1))
         unit = match.group(2)
 
-        if unit.startswith(("hour", "giờ")):
+        if unit.startswith(("minute", "phút")):
+            delta = timedelta(minutes=amount)
+        elif unit.startswith(("hour", "giờ")):
             delta = timedelta(hours=amount)
         elif unit.startswith(("day", "ngày")):
             delta = timedelta(days=amount)
@@ -480,65 +461,30 @@ def is_within_date_range(
 
 
 def derive_f_tpr(date_from: date | None, date_to: date | None = None) -> str | None:
-    """Chọn tham số f_TPR (mốc 'Date posted' chính thức, xem TPR_PRESETS) đủ
-    rộng để phủ --from-date. Không có ngày nào -> None (không lọc phía
-    server); chỉ có --to-date -> mốc xa nhất (30 ngày)."""
+    """Dùng mốc Date posted đủ rộng. Khoảng mở hoặc quá 30 ngày lọc cục bộ."""
     if date_from is None:
-        return TPR_PRESETS[-1][1] if date_to is not None else None
-    days_needed = (date.today() - date_from).days + 1
+        return None
+    days_needed = (date.today() - date_from).days + 2  # đệm biên ngày giữa máy và nguồn
     for max_days, f_tpr in TPR_PRESETS:
         if days_needed <= max_days:
             return f_tpr
-    return TPR_PRESETS[-1][1]
+    return None
 
 
 def assess_coverage(date_from: date | None, date_to: date | None) -> dict[str, Any]:
-    """Tính phần của [date_from, date_to] mà LinkedIn còn trả về được (trong
-    LINKEDIN_RETENTION_DAYS). Ngày tương lai được tách riêng, không tính vào
-    mẫu số. In cảnh báo ra stderr; trả dict gồm requested, reachable_window,
-    coverage_pct, future_days."""
+    """Ghi phạm vi yêu cầu. Độ phủ của nguồn chỉ có thể xác định từ dữ liệu."""
     today = date.today()
-    reachable_start = today - timedelta(days=LINKEDIN_RETENTION_DAYS)
-    d_from = date_from or reachable_start
-    d_to = date_to or today
-
-    future_days = max(0, (d_to - today).days)
-    d_to_eff = min(d_to, today)
-    elapsed_days = (d_to_eff - d_from).days + 1
-    lo, hi = max(d_from, reachable_start), d_to_eff
-    reachable_days = (hi - lo).days + 1 if lo <= hi else 0
-    pct = 100 * reachable_days / elapsed_days if elapsed_days > 0 else 0
-
-    info = {
-        "requested": (d_from, d_to),
-        "reachable_window": (lo, hi) if reachable_days > 0 else None,
-        "coverage_pct": round(pct, 1),
+    future_start = max(date_from or today, today + timedelta(days=1))
+    future_days = max(0, ((date_to or today) - future_start).days + 1)
+    if future_days:
+        print(f"[CẢNH BÁO] Khoảng yêu cầu có {future_days} ngày trong tương lai.",
+              file=sys.stderr)
+    return {
+        "requested": (date_from, date_to),
+        "reachable_window": None,
+        "coverage_pct": None,
         "future_days": future_days,
     }
-
-    if reachable_days == 0:
-        print(
-            f"[CẢNH BÁO NẶNG] Khoảng {d_from:%d/%m/%Y}–{d_to:%d/%m/%Y} nằm hoàn toàn "
-            f"ngoài phạm vi LinkedIn còn index (từ {reachable_start:%d/%m/%Y}). "
-            "Kết quả rỗng KHÔNG có nghĩa là thị trường không tuyển dụng.",
-            file=sys.stderr,
-        )
-    elif pct < 100:
-        print(
-            f"[CẢNH BÁO] Chỉ ~{pct:.0f}% phần đã qua của khoảng yêu cầu truy cập được: "
-            f"{lo:%d/%m/%Y}–{hi:%d/%m/%Y}. Phần {d_from:%d/%m/%Y}–"
-            f"{(lo - timedelta(days=1)):%d/%m/%Y} cần nguồn dữ liệu khác.",
-            file=sys.stderr,
-        )
-
-    if future_days > 0:
-        print(
-            f"[CẢNH BÁO] --to-date ({d_to:%d/%m/%Y}) còn {future_days} ngày nữa mới tới. "
-            f"Hãy chạy lại với --append vào ngày {(d_to + timedelta(days=1)):%d/%m/%Y} "
-            "để lấy nốt các job đăng ở những ngày đó.",
-            file=sys.stderr,
-        )
-    return info
 
 
 # ============================================================
@@ -555,32 +501,39 @@ def parse_job_cards(html: str, stats: dict[str, int] | None = None) -> list[dict
     soup = BeautifulSoup(html, "html.parser")
     cards: list[dict[str, str]] = []
 
-    for node in soup.select("li"):
-        base = node.select_one("[data-entity-urn]") or node.select_one(".base-card")
+    # Fragment có thể chứa card độc lập hoặc card nằm trong <li>.
+    selector = ".base-card, .base-search-card, [data-entity-urn*='jobPosting:']"
+    for node in soup.select(f"{selector}, li:has(a[href*='/jobs/view/']):not(:has({selector}))"):
+        if node.find_parent(class_=("base-card", "base-search-card")) or node.find_parent(
+            attrs={"data-entity-urn": re.compile(r"jobPosting:")}
+        ):
+            continue
+        base = node
         link = node.select_one(
-            "a.base-card__full-link, a.base-search-card__title-link, "
-            "a[href*='/jobs/view/']"
+            "a.base-card__full-link, a.base-search-card__title-link, a[href*='/jobs/view/']"
         )
-        if base is None and link is None:
-            continue  # <li> không phải thẻ job
+        if stats is not None:
+            stats["card_slots"] = stats.get("card_slots", 0) + 1
 
         job_id = ""
         if base is not None:
             job_id = extract_job_id(str(base.get("data-entity-urn", "")))
         href = link.get("href", "") if link else ""
-        if not job_id:
+        if not job_id and "/jobs/view/" in urlparse(str(href)).path:
             job_id = extract_job_id(str(href))
         if not job_id:
             if stats is not None:
                 stats["cards_without_id"] += 1
             continue
 
-        title_node = node.select_one("h3.base-search-card__title, .sr-only")
+        title_node = node.select_one(".base-search-card__title, .job-card-list__title")
+        if title_node is None and link:
+            title_node = link.select_one(".sr-only") or link
         company_node = node.select_one(
-            "h4.base-search-card__subtitle a, h4.base-search-card__subtitle"
+            ".base-search-card__subtitle, .job-card-container__primary-description"
         )
-        location_node = node.select_one(".job-search-card__location")
-        time_node = node.select_one("time")
+        location_node = node.select_one(".job-search-card__location, .job-card-container__metadata-item")
+        time_node = node.select_one("time, .job-search-card__listdate, .job-search-card__listdate--new")
 
         posted = ""
         if time_node is not None:
@@ -602,16 +555,36 @@ def parse_job_cards(html: str, stats: dict[str, int] | None = None) -> list[dict
     return cards
 
 
+def has_access_wall(soup: BeautifulSoup) -> bool:
+    """Nhận diện form/trang xác thực bằng cấu trúc DOM."""
+    if soup.select_one(
+        "form[action*='/checkpoint/'], form[action*='/challenge/'], form#login, "
+        "form[action*='login-submit'], form[action*='/uas/login'], "
+        "main.authwall, #captcha-internal, iframe[src*='recaptcha']"
+    ):
+        return True
+    heading = soup.select_one("title, main h1, h1")
+    return bool(heading and heading.get_text(" ", strip=True).casefold() in {
+        "sign in | linkedin", "linkedin login, sign in | linkedin", "authwall",
+        "quick security check", "security verification", "verify your identity",
+    })
+
+
 def classify_search_page(html: str, cards: list[dict[str, str]], start: int) -> str:
-    """Phân loại trang tìm kiếm: 'ok' (có thẻ), 'end' (hết kết quả thật) hoặc
-    'suspect' (nghi bị chặn). Trang rỗng ở trang đầu (start == 0) hoặc có dấu
-    hiệu authwall/captcha KHÔNG được coi là hết kết quả."""
-    low = html.lower()
-    if any(m in low for m in ("authwall", "captcha", "checkpoint", "challenge", "unusual activity")):
-        return "suspect"
+    """Phân biệt thẻ hợp lệ, trang xác thực, hết kết quả, rỗng và HTML lạ."""
     if cards:
         return "ok"
-    return "end" if start > 0 else "suspect"
+    if not html.strip():
+        return "empty"
+    soup = BeautifulSoup(html, "html.parser")
+    if has_access_wall(soup):
+        return "access"
+    if soup.select_one(".jobs-search-no-results, .no-results, .no-results__title"):
+        return "end"
+    results = soup.select_one(".jobs-search__results-list")
+    if results is not None and not results.find(recursive=False):
+        return "end"
+    return "suspect"
 
 
 def fetch_search_page(
@@ -620,26 +593,22 @@ def fetch_search_page(
     start: int,
     stats: dict[str, int],
 ) -> list[dict[str, str]] | None:
-    """Tải + phân tích một trang tìm kiếm. Trả danh sách thẻ, hoặc None nếu
-    là trang cuối thật. Trang nghi bị chặn: nghỉ 60s/120s/180s rồi thử lại
-    (cộng stats["suspect_pages"]); sau 3 lần vẫn rỗng thì ném RateLimited."""
-    for attempt in range(3):
-        html = fetch_html(url, session)
-        cards = parse_job_cards(html, stats)
-        kind = classify_search_page(html, cards, start)
-        if kind == "ok":
-            return cards
-        if kind == "end":
-            return None
-        stats["suspect_pages"] += 1
-        wait = 60 * (attempt + 1)
-        print(
-            f"  [NGHI BỊ CHẶN] trang rỗng ở start={start}, nghỉ {wait}s "
-            f"({attempt + 1}/3)",
-            file=sys.stderr,
-        )
-        time.sleep(wait)
-    raise RateLimited(f"Trang rỗng bất thường liên tiếp ở start={start}: {url}")
+    """Tải một trang tìm kiếm. Phân loại HTML trước khi điều khiển phân trang."""
+    html = fetch_html(url, session)
+    stats["pages"] += 1
+    cards = parse_job_cards(html, stats)
+    kind = classify_search_page(html, cards, start)
+    print(f"  [SEARCH] start={start} type={kind} cards={len(cards)}", file=sys.stderr)
+    if kind == "ok":
+        return cards
+    if kind == "access":
+        raise AccessDenied(f"Trang xác thực tại start={start}: {url}")
+    if kind == "empty":
+        stats["empty_pages"] += 1
+    if kind == "end" or (kind == "empty" and start > 0):
+        return None
+    stats["suspect_pages"] += 1
+    raise UnexpectedPage(f"HTML tìm kiếm {kind}, không có thẻ hợp lệ: {url}")
 
 
 def collect_domain_cards(
@@ -656,6 +625,7 @@ def collect_domain_cards(
     date_to: date | None,
     is_known: Callable[[str], bool],
     stats: dict[str, int],
+    on_progress: Callable[[list[dict[str, Any]]], None] | None = None,
 ) -> list[dict[str, Any]]:
     """Thu thập thẻ job của MỘT domain: duyệt LUÂN PHIÊN từng trang của mọi từ
     khóa, khử trùng theo job_id, gộp từ khóa khớp vào card["matched_keywords"]
@@ -663,9 +633,10 @@ def collect_domain_cards(
 
     Cập nhật `stats` (pages, cards_seen, too_old, too_new, in_range,
     date_unknown, date_estimated, stopped_early). Trả danh sách thẻ (gồm cả
-    job đã biết để còn gộp nhãn). RateLimited được ném lên cho caller xử lý."""
+    job đã biết để còn gộp nhãn). Báo các thẻ đã gom sau mỗi trang để lưu
+    tiến độ. Lỗi truy cập/kết nối được ném lên cho caller xử lý."""
     state = {
-        kw: {"start": 0, "page": 0, "stale": 0, "done": False, "seen": set()}
+        kw: {"start": 0, "page": 0, "done": False, "seen": set(), "page_ids": set()}
         for kw in keywords
     }
     by_id: dict[str, dict[str, Any]] = {}
@@ -698,42 +669,49 @@ def collect_domain_cards(
             )
             print(f"  [trang {st['page'] + 1}] {kw} (start={st['start']})", file=sys.stderr)
 
+            previous_slots = stats["card_slots"]
             try:
                 cards = fetch_search_page(url, session, st["start"], stats)
-            except requests.HTTPError as error:
-                print(f"  [LỖI HTTP] {kw}: {error}", file=sys.stderr)
+            except (requests.HTTPError, UnexpectedPage) as error:
+                stats["search_errors"] += 1
+                print(f"  [LỖI TÌM KIẾM] {kw}: {type(error).__name__}: {error}", file=sys.stderr)
                 st["done"] = True
                 continue
-            # RateLimited được ném lên cho crawl_by_expertise xử lý
 
-            stats["pages"] += 1
             if cards is None:  # hết kết quả thật
                 st["done"] = True
                 continue
 
-            fresh = 0
+            page_ids = frozenset(card["job_id"] for card in cards)
+            if page_ids in st["page_ids"]:
+                stats["repeated_pages"] += 1
+                st["done"] = True
+                print(f"  [PHÂN TRANG] '{kw}': phản hồi lặp tại start={st['start']}", file=sys.stderr)
+                continue
+            st["page_ids"].add(page_ids)
+
             for card in cards:
                 jid = card["job_id"]
                 if not jid or jid in st["seen"]:
                     continue
                 st["seen"].add(jid)
-                fresh += 1
                 stats["cards_seen"] += 1
 
                 posted = parse_posted_date(card["updated_at"])
                 if posted is None:
                     stats["date_unknown"] += 1
                 else:
+                    # Ngày tương đối được kiểm tra lại từ trang chi tiết.
                     if is_estimated_date(card["updated_at"]):
                         stats["date_estimated"] += 1
-                    if date_from and posted < date_from:
+                    elif date_from and posted < date_from:
                         stats["too_old"] += 1
-                        st["stale"] += 1
                         continue
-                    if date_to and posted > date_to:
+                    elif date_to and posted > date_to:
                         stats["too_new"] += 1
                         continue
-                    stats["in_range"] += 1
+                    else:
+                        stats["in_range"] += 1
                 if jid in by_id:
                     by_id[jid]["matched_keywords"].add(kw)
                     continue
@@ -742,25 +720,13 @@ def collect_domain_cards(
                 if not is_known(card["job_url"]):
                     new_count += 1
 
-            if fresh == 0:
-                st["done"] = True
-            elif st["stale"] >= STALE_LIMIT:
-                # Dừng sớm: kết quả sắp theo ngày mới nhất, nên khi đã gặp
-                # STALE_LIMIT job liên tiếp cũ hơn --from-date thì các trang
-                # sau chỉ càng cũ -> không cần duyệt tiếp từ khóa này.
-                print(
-                    f"  (dừng sớm '{kw}': {STALE_LIMIT} job liên tiếp cũ hơn --from-date)",
-                    file=sys.stderr,
-                )
-                stats["stopped_early"] += 1
-                st["done"] = True
-            else:
-                st["start"] += 10
-                st["page"] += 1
+            st["start"] += max(len(cards), stats["card_slots"] - previous_slots)
+            st["page"] += 1
 
+            if on_progress is not None:
+                on_progress(finish())
             if limit is not None and new_count >= limit:
                 return finish()
-            time.sleep(delay + random.uniform(0, 1.5))
 
     return finish()
 
@@ -778,8 +744,14 @@ def find_job_posting_json(soup: BeautifulSoup) -> dict[str, Any]:
 
         candidates = data if isinstance(data, list) else [data]
         for candidate in candidates:
-            if isinstance(candidate, dict) and candidate.get("@type") == "JobPosting":
+            if not isinstance(candidate, dict):
+                continue
+            types = candidate.get("@type")
+            if types == "JobPosting" or (isinstance(types, list) and "JobPosting" in types):
                 return candidate
+            graph = candidate.get("@graph")
+            if isinstance(graph, list):
+                candidates.extend(graph)
     return {}
 
 
@@ -801,25 +773,30 @@ def job_criteria(soup: BeautifulSoup) -> dict[str, str]:
 
 
 def extract_full_description(soup: BeautifulSoup) -> str:
-    """Lấy toàn bộ JD dạng text, giữ ngắt dòng theo <br>/<li>/<p>. Lưu ý: sửa
-    trực tiếp (decompose/replace) cây `soup` truyền vào."""
+    """Lấy JD từ vùng mô tả hoặc JSON-LD JobPosting, giữ ngắt dòng."""
     container = soup.select_one(
-        ".show-more-less-html__markup, .description__text, "
-        ".jobs-description__content, .jobs-box__html-content"
-    )
-    if container is None:
-        container = soup.select_one("section.description") or soup
+        ".show-more-less-html__markup, .jobs-description__content, .jobs-box__html-content"
+    ) or soup.select_one(".description__text, section.description")
+    description = find_job_posting_json(soup).get("description")
+    if container is None and not isinstance(description, str):
+        return ""
 
-    for tag in container.select("script, style, button"):
-        tag.decompose()
-
-    # Chèn ngắt dòng trước khi lấy text để không dính liền các bullet
-    for br in container.find_all("br"):
-        br.replace_with("\n")
-    for tag in container.find_all(["li", "p", "div", "h1", "h2", "h3", "h4"]):
-        tag.append("\n")
-
-    return clean_block(container.get_text(" ", strip=False))
+    # Sao chép vùng JD để không sửa DOM dùng trong các bước trích xuất sau.
+    sources = [str(container)] if container else []
+    if isinstance(description, str):
+        sources.append(description)
+    for source in sources:
+        fragment = BeautifulSoup(source, "html.parser")
+        for tag in fragment.select("script, style, button, form, .description__job-criteria-list"):
+            tag.decompose()
+        for br in fragment.find_all("br"):
+            br.replace_with("\n")
+        for tag in fragment.find_all(["li", "p", "div", "h1", "h2", "h3", "h4"]):
+            tag.append("\n")
+        text = clean_block(fragment.get_text(" ", strip=False))
+        if text:
+            return text
+    return ""
 
 
 # Heading báo hiệu BẮT ĐẦU phần Yêu cầu
@@ -899,7 +876,7 @@ _SALARY_RE = re.compile(
     r"(?:USD|VND|\$|₫)\s?[\d.,]+\s*(?:[-–—to]+\s*(?:USD|VND|\$|₫)?\s?[\d.,]+)?"
     r"(?:\s*(?:k|K|tr|triệu|million|/\s*(?:month|year|tháng|năm)))?"
     r"|[\d.,]+\s*(?:[-–—]\s*[\d.,]+\s*)?(?:triệu|tr)\b"
-    r"|up to\s+(?:USD|VND|\$)?\s?[\d.,]+"
+    r"|up to\s+(?:USD|VND|\$|₫)\s?[\d.,]+"
     r")",
     re.IGNORECASE,
 )
@@ -1042,7 +1019,7 @@ def extract_location(soup: BeautifulSoup, schema: dict[str, Any], fallback: str)
 RAW_SKILL_PATTERNS = [
     # --- Ngôn ngữ lập trình ---
     r"\bTypeScript\b", r"\bJavaScript\b", r"\bNode\.js\b",
-    r"\bObjective-C\b", r"\bC\+\+\b", r"\bC#\b", r"\b\.NET\b",
+    r"\bObjective-C\b", r"(?<!\w)C\+\+(?![\w+#])", r"(?<!\w)C#(?![\w+#])", r"(?<!\w)\.NET\b",
     r"\bJava\b", r"\bKotlin\b", r"\bScala\b", r"\bGroovy\b",
     r"\bPython\b", r"\bGo(lang)?\b", r"\bRust\b", r"\bRuby\b", r"\bPHP\b",
     r"\bSwift\b", r"\bDart\b", r"\bBash\b", r"\bPowerShell\b",
@@ -1146,7 +1123,7 @@ RAW_SKILL_PATTERNS = [
     r"\bMLflow\b", r"\bKubeflow\b", r"\bDatabricks\b", r"\bRedshift\b",
     r"\bPower ?BI\b", r"\bTableau\b", r"\bLooker\b", r"\bExcel\b",
     r"\bNLP\b", r"\bMachine Learning\b", r"\bDeep Learning\b",
-    r"\bR\b(?=[,;/ ])",  # cẩn thận: dễ khớp nhầm
+    r"\bR\b(?=[,;/ ])",  
 
     # --- BA / PM ---
     r"\bAgile\b", r"\bScrum\b", r"\bKanban\b", r"\bBRD\b", r"\bSRS\b",
@@ -1223,7 +1200,9 @@ def crawl_job(
     """Tải trang chi tiết của một job (theo `card`) và bóc tách thành một
     dòng dữ liệu thô (dict theo FIELDNAMES, chưa có `error`/
     `expertise_category`). Có thể ném RateLimited hoặc lỗi mạng/HTTP."""
-    session = session or make_session()
+    if session is None:
+        with make_session() as owned_session:
+            return crawl_job(card, owned_session)
     job_id = card["job_id"]
 
     html = fetch_html(build_detail_url(job_id), session)
@@ -1231,15 +1210,19 @@ def crawl_job(
     schema = find_job_posting_json(soup)
     criteria = job_criteria(soup)
 
-    title = clean_text(str(schema.get("title", ""))) or card.get("job_title", "")
-    if not title:
-        heading = soup.select_one("h1, h2.top-card-layout__title")
-        if heading:
-            title = clean_text(heading.get_text(" ", strip=True))
+    full_text = extract_full_description(soup)
+    heading = soup.select_one(".topcard__title, .top-card-layout__title, .top-card-layout h1")
+    if has_access_wall(soup) and not (full_text and (schema or heading)):
+        raise AccessDenied(f"Trang xác thực ở chi tiết job {job_id}")
+
+    title = clean_text(str(schema.get("title") or ""))
+    if not title and heading:
+        title = clean_text(heading.get_text(" ", strip=True))
+    title = title or card.get("job_title", "")
 
     organization = schema.get("hiringOrganization", {})
     company = (
-        clean_text(str(organization.get("name", "")))
+        clean_text(str(organization.get("name") or ""))
         if isinstance(organization, dict)
         else ""
     )
@@ -1250,19 +1233,27 @@ def crawl_job(
     if not company:
         company = card.get("company_name", "")
 
-    full_text = extract_full_description(soup)
+    schema_url = urlparse(str(schema.get("url") or ""))
+    detail_id = extract_job_id(schema_url.path) if "/jobs/view/" in schema_url.path else ""
+    if detail_id and detail_id != job_id:
+        raise UnexpectedPage(f"Chi tiết trả job ID {detail_id}, yêu cầu {job_id}")
+    if not (title and company and full_text and (schema or heading)):
+        raise UnexpectedPage(f"Job {job_id}: thiếu cấu trúc chi tiết, tiêu đề, công ty hoặc JD hợp lệ")
     description_raw, requirements_raw = split_description_requirements(full_text)
 
     skills_raw = extract_skills_raw(schema, criteria, requirements_raw, description_raw)
 
-    # updated_at: ưu tiên <time datetime> ở thẻ job (đáng tin nhất cho
-    # khách), dự phòng bằng datePosted trong JSON-LD.
-    updated_at = card.get("updated_at", "") or clean_text(
-        str(schema.get("datePosted", ""))
-    )
+    # Ưu tiên ngày ISO từ chi tiết, sau đó đến ngày trên thẻ tìm kiếm.
+    detail_date = clean_text(str(schema.get("datePosted") or ""))
+    detail_time = soup.select_one(".topcard time[datetime], .top-card-layout time[datetime]")
+    if detail_time and (not parse_posted_date(detail_date) or is_estimated_date(detail_date)):
+        detail_date = str(detail_time["datetime"])
+    card_date = card.get("updated_at", "")
+    dates = [value for value in (detail_date, card_date) if parse_posted_date(value)]
+    updated_at = min(dates, key=is_estimated_date, default=card_date or detail_date)
 
     return {
-        "job_id": f"{SOURCE_ID}_{job_id}",
+        "job_id": make_job_id(job_id),
         "source_id": SOURCE_ID,
         "job_title": title,
         "company_name": company,
@@ -1293,12 +1284,13 @@ def crawl_one_job_safe(
         result = crawl_job(card, session)
         result["error"] = ""
         print(f"  ✓ {result['job_title']}", file=sys.stderr)
-    except RateLimited:
+    except (RateLimited, requests.ConnectionError, requests.Timeout):
         raise
-    except Exception as error:
-        print(f"  ✗ ERROR: {error}", file=sys.stderr)
+    except (UnexpectedPage, requests.RequestException) as error:
+        message = f"{type(error).__name__}: {error}"
+        print(f"  ✗ ERROR: {message}", file=sys.stderr)
         result = {
-            "job_id": f"{SOURCE_ID}_{card.get('job_id', '')}",
+            "job_id": make_job_id(card.get("job_id", "")),
             "source_id": SOURCE_ID,
             "job_title": card.get("job_title", ""),
             "company_name": card.get("company_name", ""),
@@ -1307,7 +1299,7 @@ def crawl_one_job_safe(
             "location": card.get("location", ""),
             "job_url": card.get("job_url", ""),
             "description_raw": "", "requirements_raw": "",
-            "skills_raw": [], "error": str(error),
+            "skills_raw": [], "error": message,
             "crawled_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         }
 
@@ -1332,18 +1324,12 @@ def _merge_pipe(existing: str, new_items) -> str:
 
 
 def dedupe_rows_by_url(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Khử trùng: mỗi job (theo ID số, xem job_key) chỉ còn 1 dòng. Quy tắc:
-    - Giữ dòng xuất hiện TRƯỚC, trừ khi dòng đó lỗi mà dòng sau không lỗi.
-    - expertise_category luôn là của lần gặp đầu.
-    - matched_domains / matched_keywords được gộp từ mọi lần gặp.
-    Dòng không xác định được khóa thì giữ nguyên."""
     out: list[dict[str, Any]] = []
     pos_by_key: dict[str, int] = {}
     for row in rows:
         key = job_key(row.get("job_url", ""), row.get("job_id", ""))
-        if not key:
-            out.append(row)
-            continue
+        if key:
+            row["job_id"] = make_job_id(key)
         if key not in pos_by_key:
             pos_by_key[key] = len(out)
             out.append(row)
@@ -1364,22 +1350,43 @@ def load_existing_results(output: Path) -> list[dict[str, Any]]:
     """Đọc CSV đã crawl trước đó (cho --append) và khử trùng theo job. CSV cũ
     chưa có cột matched_domains thì điền từ expertise_category. Trả [] nếu
     file chưa tồn tại."""
-    if not output.exists():
+    if not output.exists() or output.stat().st_size == 0:
         return []
     with output.open("r", newline="", encoding="utf-8-sig") as file:
-        rows = list(csv.DictReader(file))
+        reader = csv.DictReader(file)
+        if not {"job_id", "job_url"} <= set(reader.fieldnames or []):
+            raise ValueError(f"CSV hiện có thiếu cột job_id/job_url: {output}")
+        rows = list(reader)
+    if any(None in row or None in row.values() for row in rows):
+        raise ValueError(f"CSV hiện có chứa dòng sai số cột: {output}")
     for row in rows:  # CSV cũ chưa có cột mới -> điền từ nhãn thu thập ban đầu
         if not row.get("matched_domains"):
             row["matched_domains"] = row.get("expertise_category", "")
     return dedupe_rows_by_url(rows)
 
 
+@contextmanager
+def atomic_output(output: Path, encoding: str = "utf-8"):
+    """Ghi vào file tạm cùng thư mục rồi thay thế file đích khi đã ghi xong."""
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(
+        mode="w", dir=output.parent, newline="", encoding=encoding, delete=False
+    ) as file:
+        temporary = Path(file.name)
+        try:
+            yield file
+            file.close()
+            temporary.replace(output)
+        finally:
+            file.close()
+            temporary.unlink(missing_ok=True)
+
+
 def save_results(data: list[dict[str, Any]], output: Path) -> None:
     """Ghi toàn bộ `data` ra CSV (utf-8-sig, theo FIELDNAMES, cột thừa bị bỏ).
     Tạo thư mục cha nếu cần, ghi đè file; `skills_raw` dạng list được nối
     bằng ' | '."""
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with output.open("w", newline="", encoding="utf-8-sig") as file:
+    with atomic_output(output, "utf-8-sig") as file:
         writer = csv.DictWriter(file, fieldnames=FIELDNAMES, extrasaction="ignore")
         writer.writeheader()
         for record in data:
@@ -1395,6 +1402,9 @@ def new_stats() -> dict[str, int]:
         "pages": 0, "cards_seen": 0, "cards_without_id": 0,
         "too_new": 0, "too_old": 0, "in_range": 0, "date_unknown": 0,
         "suspect_pages": 0, "crawl_errors": 0, "date_estimated": 0, "stopped_early": 0,
+        "card_slots": 0, "empty_pages": 0, "repeated_pages": 0, "search_errors": 0,
+        "detail_attempted": 0, "detail_success": 0, "detail_invalid": 0,
+        "detail_out_of_range": 0, "known_skipped": 0, "cards_resumed": 0,
     }
 
 
@@ -1414,13 +1424,14 @@ def write_run_report(
     per_domain: dict[str, dict[str, int]],
     coverage: dict[str, Any],
     args_repr: str,
+    run_status: dict[str, Any],
 ) -> None:
     """Ghi báo cáo lần chạy (thời điểm, tham số, khoảng ngày yêu cầu/truy cập
     được, % phủ, thống kê từng domain) ra `<output>.report.json`."""
     report = {
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "args": args_repr,
-        "requested_window": [str(d) for d in coverage["requested"]],
+        "requested_window": [d.isoformat() if d else None for d in coverage["requested"]],
         "reachable_window": (
             [str(d) for d in coverage["reachable_window"]]
             if coverage["reachable_window"] else None
@@ -1428,9 +1439,11 @@ def write_run_report(
         "coverage_pct": coverage["coverage_pct"],
         "future_days": coverage.get("future_days", 0),
         "per_domain": per_domain,
+        "run": run_status,
     }
     path = output.with_suffix(".report.json")
-    path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    with atomic_output(path) as file:
+        json.dump(report, file, ensure_ascii=False, indent=2)
     print(f"[INFO] Báo cáo chạy: {path}", file=sys.stderr)
 
 
@@ -1448,17 +1461,40 @@ def crawl_by_expertise(
     append: bool = False,
     retry_errors: bool = False,
     coverage: dict[str, Any] | None = None,
+    run_status: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     """Điều phối cả phiên crawl, lần lượt từng domain:
     (1) thu thập thẻ job (collect_domain_cards), (2) tải chi tiết từng job mới,
     gộp nhãn cho job đã có, lọc ngày, lưu CSV sau MỖI job, (3) khử trùng theo
     job_key, ghi `.report.json` (nếu có `coverage`).
 
-    Bị LinkedIn chặn (RateLimited) -> dừng sạch sẽ, vẫn lưu phần đã crawl.
+    Khi bị giới hạn, bị từ chối hoặc mất kết nối -> dừng và giữ thẻ chờ.
     Tác dụng phụ: ghi CSV + report, in tiến trình ra stderr.
     Luôn trả về danh sách `results` (kể cả khi dừng sớm)."""
-    session = make_session()
     f_tpr = derive_f_tpr(date_from, date_to)
+    pending_path = output.with_suffix(output.suffix + ".pending.json")
+    saved_batches = json.loads(pending_path.read_text(encoding="utf-8")) if pending_path.exists() else {}
+    scope = json.dumps([location, geo_id, date_from, date_to, max_pages, limit], default=str)
+    pending = saved_batches.get(scope, {})
+    if not append and pending.keys() & expertise_map.keys():
+        raise ValueError(f"Có thẻ chờ trong {pending_path}; dùng --append để tiếp tục.")
+
+    def save_pending(domain: str, cards: list[dict[str, Any]]) -> None:
+        if cards:
+            pending[domain] = [
+                {**card, "matched_keywords": sorted(card["matched_keywords"])} for card in cards
+            ]
+        else:
+            pending.pop(domain, None)
+        if pending:
+            saved_batches[scope] = pending
+        else:
+            saved_batches.pop(scope, None)
+        if saved_batches:
+            with atomic_output(pending_path) as file:
+                json.dump(saved_batches, file, ensure_ascii=False)
+        else:
+            pending_path.unlink(missing_ok=True)
 
     # Với --append: nạp dữ liệu cũ (đã khử trùng) rồi lập chỉ mục job_key -> vị trí
     results: list[dict[str, Any]] = load_existing_results(output) if append else []
@@ -1490,133 +1526,156 @@ def crawl_by_expertise(
             return False
         return not (retry_errors and results[i].get("error"))
 
-    skipped_out_of_range = 0
-    stopped = False
+    if run_status is None:
+        run_status = {}
+    run_status.update(status="completed", stop_reason=None, stop_phase=None)
+
+    def stop(phase: str, error: Exception) -> None:
+        reason = f"{type(error).__name__}: {error}"
+        run_status.update(status="stopped", stop_reason=reason, stop_phase=phase)
+        print(f"\n[DỪNG {phase}] {reason}", file=sys.stderr)
+        if pending:
+            print(f"Thẻ chờ lấy JD: {pending_path}", file=sys.stderr)
+
     per_domain: dict[str, dict[str, int]] = {}
 
-    for domain, keywords in expertise_map.items():
-        if stopped:
-            break
+    with make_session(delay) as session:
+        for domain, keywords in expertise_map.items():
+            print(f"\n{'=' * 60}\nDOMAIN: {domain}\n{'=' * 60}", file=sys.stderr)
+            stats = per_domain.setdefault(domain, new_stats())
 
-        print(f"\n{'=' * 60}\nDOMAIN: {domain}\n{'=' * 60}", file=sys.stderr)
-        stats = per_domain.setdefault(domain, new_stats())
-
-        # 1. Thu thập thẻ job: duyệt luân phiên các từ khóa, limit tính cho CẢ domain
-        try:
-            domain_cards = collect_domain_cards(
-                keywords, session,
-                location=location, geo_id=geo_id, f_tpr=f_tpr,
-                max_pages=max_pages, limit=limit, delay=delay,
-                date_from=date_from, date_to=date_to,
-                is_known=is_known, stats=stats,
-            )
-        except RateLimited as error:
-            print(
-                f"\n[DỪNG] Bị LinkedIn chặn khi tìm kiếm: {error}\n"
-                "Đợi vài giờ rồi chạy lại với --append.",
-                file=sys.stderr,
-            )
-            stopped = True
-            break
-
-        n_new = sum(1 for x in domain_cards if not is_known(x["job_url"]))
-        print(
-            f"[{domain}] {len(domain_cards)} thẻ: {n_new} job mới cần tải, "
-            f"{len(domain_cards) - n_new} đã có (chỉ gộp nhãn).",
-            file=sys.stderr,
-        )
-
-        # 2. Tải chi tiết từng job
-        for index, card in enumerate(domain_cards, start=1):
-            url = card["job_url"]
-            kws = sorted(card["matched_keywords"])
-            key = job_key(url)  # khóa chống trùng: ID số của LinkedIn, không so chuỗi URL
-            pos = index_by_id.get(key)
-
-            if is_known(url):
-                # Đã có: không crawl lại, chỉ bổ sung domain/từ khóa khớp thêm
-                if pos is not None:
-                    row = results[pos]
-                    row["matched_domains"] = _merge_pipe(row.get("matched_domains", ""), [domain])
-                    row["matched_keywords"] = _merge_pipe(row.get("matched_keywords", ""), kws)
-                continue
-
-            print(f"[{domain} {index}/{len(domain_cards)}] {url}", file=sys.stderr)
+            # 1. Thu thập thẻ job: duyệt luân phiên các từ khóa, limit tính cho CẢ domain
             try:
-                result = crawl_one_job_safe(card, session, category=domain)
-            except RateLimited as error:
-                print(
-                    f"\n[DỪNG] Bị LinkedIn chặn: {error}\n"
-                    "Dữ liệu đã crawl vẫn được giữ. Đợi vài giờ rồi chạy lại "
-                    "với --append.",
-                    file=sys.stderr,
-                )
-                stopped = True
+                if domain in pending:
+                    domain_cards = pending[domain]
+                    stats["cards_resumed"] = len(domain_cards)
+                else:
+                    domain_cards = collect_domain_cards(
+                        keywords, session,
+                        location=location, geo_id=geo_id, f_tpr=f_tpr,
+                        max_pages=max_pages, limit=limit, delay=delay,
+                        date_from=date_from, date_to=date_to,
+                        is_known=is_known, stats=stats,
+                        on_progress=lambda cards: save_pending(domain, cards),
+                    )
+            except (RateLimited, requests.RequestException) as error:
+                stats["search_errors"] += 1
+                stop("search", error)
                 break
 
-            if result.get("error"):
-                stats["crawl_errors"] += 1
+            n_new = sum(1 for x in domain_cards if not is_known(x["job_url"]))
+            print(
+                f"[{domain}] {len(domain_cards)} thẻ: {n_new} job mới cần tải, "
+                f"{len(domain_cards) - n_new} đã có (chỉ gộp nhãn).",
+                file=sys.stderr,
+            )
 
-            if pos is not None:
-                # Đang thử lại job lỗi: GIỮ expertise_category của lần gặp đầu,
-                # gộp thêm domain/từ khóa mới
-                old = results[pos]
-                result["expertise_category"] = old.get("expertise_category") or domain
-                result["matched_domains"] = _merge_pipe(old.get("matched_domains", ""), [domain])
-                result["matched_keywords"] = _merge_pipe(old.get("matched_keywords", ""), kws)
-            else:
-                # Lần gặp đầu: expertise_category = domain hiện tại (đã gán trong
-                # crawl_one_job_safe), các lần gặp sau chỉ gộp nhãn matched_*
-                result["matched_domains"] = domain
-                result["matched_keywords"] = " | ".join(kws)
+            # 2. Tải chi tiết từng job
+            for index, card in enumerate(domain_cards, start=1):
+                url = card["job_url"]
+                kws = sorted(card["matched_keywords"])
+                key = job_key(url)  # khóa chống trùng: ID số của LinkedIn, không so chuỗi URL
+                pos = index_by_id.get(key)
 
-            if not is_within_date_range(result.get("updated_at", ""), date_from, date_to):
-                # Ngày chính xác (từ trang chi tiết) nằm ngoài khoảng lọc: không
-                # lưu, nhớ vào `rejected` để không tải lại trong lần chạy này
-                skipped_out_of_range += 1
-                rejected.add(key)
-                print(
-                    f"  (bỏ qua, ngoài khoảng ngày lọc: {result.get('updated_at')!r})",
-                    file=sys.stderr,
-                )
-            else:
-                if pos is None:
-                    results.append(result)
-                    index_by_id[key] = len(results) - 1
+                if is_known(url):
+                    stats["known_skipped"] += 1
+                    # Đã có: không crawl lại, chỉ bổ sung domain/từ khóa khớp thêm
+                    if pos is not None:
+                        row = results[pos]
+                        row["matched_domains"] = _merge_pipe(row.get("matched_domains", ""), [domain])
+                        row["matched_keywords"] = _merge_pipe(row.get("matched_keywords", ""), kws)
+                    continue
+
+                print(f"[{domain} {index}/{len(domain_cards)}] {url}", file=sys.stderr)
+                stats["detail_attempted"] += 1
+                try:
+                    result = crawl_one_job_safe(card, session, category=domain)
+                except (RateLimited, requests.ConnectionError, requests.Timeout) as error:
+                    stats["crawl_errors"] += 1
+                    if index > 1:
+                        save_pending(domain, domain_cards[index - 1:])
+                    stop("detail", error)
+                    break
+
+                if result.get("error"):
+                    stats["crawl_errors"] += 1
+                    if result["error"].startswith("UnexpectedPage:"):
+                        stats["detail_invalid"] += 1
+
+                if pos is not None:
+                    # Đang thử lại job lỗi: GIỮ expertise_category của lần gặp đầu,
+                    # gộp thêm domain/từ khóa mới
+                    old = results[pos]
+                    result["expertise_category"] = old.get("expertise_category") or domain
+                    result["matched_domains"] = _merge_pipe(old.get("matched_domains", ""), [domain])
+                    result["matched_keywords"] = _merge_pipe(old.get("matched_keywords", ""), kws)
                 else:
-                    results[pos] = result   # thay đúng dòng lỗi cũ, không tạo dòng trùng
-                save_results(results, output)   # lưu tăng dần sau mỗi job để không mất dữ liệu
+                    # Lần gặp đầu: expertise_category = domain hiện tại (đã gán trong
+                    # crawl_one_job_safe), các lần gặp sau chỉ gộp nhãn matched_*
+                    result["matched_domains"] = domain
+                    result["matched_keywords"] = " | ".join(kws)
 
-            if index < len(domain_cards):
-                time.sleep(delay + random.uniform(0, 1.5))
-        save_results(results, output)   # chốt lưu sau mỗi domain
+                if not is_within_date_range(result.get("updated_at", ""), date_from, date_to):
+                    # Ngày chính xác (từ trang chi tiết) nằm ngoài khoảng lọc: không
+                    # lưu, nhớ vào `rejected` để không tải lại trong lần chạy này
+                    stats["detail_out_of_range"] += 1
+                    rejected.add(key)
+                    print(
+                        f"  (bỏ qua, ngoài khoảng ngày lọc: {result.get('updated_at')!r})",
+                        file=sys.stderr,
+                    )
+                else:
+                    if pos is None:
+                        results.append(result)
+                        index_by_id[key] = len(results) - 1
+                    else:
+                        results[pos] = result   # thay đúng dòng lỗi cũ, không tạo dòng trùng
+                    save_results(results, output)   # lưu tăng dần sau mỗi job để không mất dữ liệu
+                    if not result.get("error"):
+                        stats["detail_success"] += 1
+
+            if run_status["status"] == "stopped":
+                break
+            if domain_cards:
+                save_pending(domain, [])
 
     # 3. Kết thúc: lưu lần cuối, kiểm tra trùng theo job_key, ghi báo cáo
-    save_results(results, output)
+    if run_status["status"] == "completed" and any(
+        st["search_errors"] or st["crawl_errors"] for st in per_domain.values()
+    ):
+        run_status["status"] = "partial"
+    output_preserved = not results and output.exists() and run_status["status"] != "completed"
+    if not output_preserved:
+        save_results(results, output)
+    else:
+        print(f"[CSV] Giữ nguyên file hiện có vì phiên lỗi trước khi có dòng mới: {output}",
+              file=sys.stderr)
     assert_no_duplicate_urls(results)
+    run_status["existing_output_preserved"] = output_preserved
+    run_status["saved_rows"] = len(results)
+    run_status["saved_valid_rows"] = sum(not r.get("error") for r in results)
+    run_status["pending_cards"] = sum(len(cards) for cards in pending.values())
     if coverage is not None:
-        write_run_report(output, per_domain, coverage, " ".join(sys.argv[1:]))
+        write_run_report(output, per_domain, coverage, " ".join(sys.argv[1:]), run_status)
     return results
 
 
 # ============================================================
 # PHASE 5 — CLI & MAIN ENTRYPOINT (ĐIỂM VÀO CHƯƠNG TRÌNH)
 # ============================================================
-
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_OUTPUT = PROJECT_ROOT / "data" / "raw" / "linkedin.csv"
 def main() -> None:
-    """Điểm vào: đọc tham số CLI, kiểm tra ngày/phạm vi LinkedIn còn index,
-    chọn domain cần crawl rồi gọi crawl_by_expertise và in tổng kết.
-    Thoát với mã 1 nếu tham số sai, mã 2 nếu khoảng ngày ngoài phạm vi mà
-    không có --force."""
+    """Đọc CLI, kiểm tra phạm vi ngày và in tổng kết phiên crawl."""
     parser = argparse.ArgumentParser(
         description="Crawl Raw Job Data từ LinkedIn",
         epilog=(
-            'Ví dụ: python crawllinkedin.py --expertise "Frontend,DevOps/SRE" '
+            'Ví dụ: python linkedin.py --authorized-access --expertise "Frontend,DevOps/SRE" '
             "--from-date 17/09/2026 --to-date 30/09/2026 --limit 150 --append"
         ),
     )
     parser.add_argument(
-        "-o", "--output", type=Path, default=Path("raw_jobs_linkedin.csv"),
+        "-o", "--output", type=Path, default=Path("DEFAULT_OUTPUT"),
         help="Output CSV Path",
     )
     parser.add_argument("--max-pages", type=int, help="Số trang tối đa mỗi từ khóa")
@@ -1626,22 +1685,21 @@ def main() -> None:
     )
     parser.add_argument(
         "--delay", type=float, default=4.0,
-        help="Delay giữa các request (giây). LinkedIn chặn mạnh, đừng để dưới 3.0.",
+        help="Khoảng nghỉ tối thiểu giữa các request (giây).",
     )
     parser.add_argument(
         "--location", default=DEFAULT_LOCATION,
         help=f"Địa điểm tìm kiếm (mặc định: {DEFAULT_LOCATION})",
     )
     parser.add_argument(
-        "--geo-id", default=DEFAULT_GEO_ID,
+        "--geo-id", default=None,
         help=(
-            f"geoId của LinkedIn cho địa điểm (mặc định {DEFAULT_GEO_ID} = Vietnam). "
-            "Lấy geoId bằng cách tìm job trên trình duyệt rồi đọc tham số geoId "
-            "trên thanh địa chỉ. Truyền chuỗi rỗng để bỏ qua."
+            f"geoId của LinkedIn (mặc định {DEFAULT_GEO_ID} nếu location là Vietnam). "
+            "Truyền chuỗi rỗng để bỏ qua."
         ),
     )
     parser.add_argument(
-        "--expertise", nargs="?", const="all", default="all",
+        "--expertise", "--category", nargs="?", const="all", default="all",
         help=(
             "Chọn domain cần crawl. Dùng '--expertise' không kèm giá trị "
             "(hoặc 'all') để crawl HẾT. Muốn chọn NHIỀU domain, PHẢI để "
@@ -1654,9 +1712,7 @@ def main() -> None:
         "--from-date", type=str, default=None,
         help=(
             "Chỉ giữ job có ngày đăng >= ngày này, định dạng DD/MM/YYYY "
-            "(vd 01/07/2026). Script tự chốt f_TPR vào mốc chính thức gần "
-            "nhất của LinkedIn (24h/tuần/tháng); quá 30 ngày trước hôm nay "
-            "thì gần như không lấy lại được job cũ, kể cả với cờ này."
+            "(vd 01/07/2026). Dùng f_TPR nếu mốc tìm kiếm bao trùm khoảng yêu cầu."
         ),
     )
     parser.add_argument(
@@ -1677,10 +1733,19 @@ def main() -> None:
     )
     parser.add_argument(
         "--force", action="store_true",
-        help="Vẫn chạy khi khoảng ngày nằm ngoài phạm vi LinkedIn còn index.",
+        help="Vẫn chạy khi --from-date nằm trong tương lai.",
+    )
+    parser.add_argument(
+        "--authorized-access", action="store_true",
+        help="Xác nhận LinkedIn đã cấp quyền truy cập tự động vào các endpoint này.",
     )
 
     args = parser.parse_args()
+    for flag, value in (("--max-pages", args.max_pages), ("--limit", args.limit)):
+        if value is not None and value <= 0:
+            parser.error(f"{flag} phải là số nguyên dương.")
+    if not math.isfinite(args.delay) or args.delay < 0:
+        parser.error("--delay phải là số hữu hạn không âm.")
 
     def _parse_cli_date(value: str | None, flag_name: str) -> date | None:
         """Đổi chuỗi DD/MM/YYYY thành date (None nếu không truyền); sai định
@@ -1705,15 +1770,12 @@ def main() -> None:
         sys.exit(1)
 
     coverage = assess_coverage(date_from, date_to)
-    if coverage["reachable_window"] is None and not args.force:
-        print("Dừng. Thêm --force nếu vẫn muốn chạy.", file=sys.stderr)
-        sys.exit(2)
-
-    if args.delay < 2.0:
-        print(
-            f"[CẢNH BÁO] --delay {args.delay}s quá thấp cho LinkedIn, rất dễ bị "
-            "chặn IP. Khuyến nghị >= 3.0.",
-            file=sys.stderr,
+    if date_from and date_from > date.today() and not args.force:
+        parser.error("--from-date nằm trong tương lai. Dùng --force nếu vẫn muốn chạy.")
+    if not args.authorized_access:
+        parser.error(
+            "LinkedIn yêu cầu cấp quyền rõ ràng cho truy cập tự động. "
+            "Dùng --authorized-access khi đã có quyền cho các endpoint Jobs Guest."
         )
 
     # Chọn domain: 'all' hoặc danh sách tên/alias cách nhau bằng dấu phẩy
@@ -1741,27 +1803,35 @@ def main() -> None:
             )
             sys.exit(1)
 
-    results = crawl_by_expertise(
-        expertise_map,
-        args.output,
-        location=args.location,
-        geo_id=args.geo_id,
-        max_pages=args.max_pages,
-        limit=args.limit,
-        delay=args.delay,
-        date_from=date_from,
-        date_to=date_to,
-        append=args.append,
-        retry_errors=args.retry_errors,
-        coverage=coverage,
-    )
+    geo_id = args.geo_id
+    if geo_id is None:
+        geo_id = DEFAULT_GEO_ID if args.location.strip().casefold() == DEFAULT_LOCATION.casefold() else ""
+    run_status: dict[str, Any] = {}
+    try:
+        results = crawl_by_expertise(
+            expertise_map,
+            args.output,
+            location=args.location,
+            geo_id=geo_id,
+            max_pages=args.max_pages,
+            limit=args.limit,
+            delay=args.delay,
+            date_from=date_from,
+            date_to=date_to,
+            append=args.append,
+            retry_errors=args.retry_errors,
+            coverage=coverage,
+            run_status=run_status,
+        )
+    except (ValueError, OSError, csv.Error) as error:
+        print(f"[LỖI LƯU TRỮ] {type(error).__name__}: {error}", file=sys.stderr)
+        sys.exit(1)
 
     errors = sum(bool(item.get("error")) for item in results)
-    print(
-        f"\nHoàn tất: {len(results)} jobs trên {len(expertise_map)} domain, "
-        f"{errors} lỗi."
-    )
+    print(f"Phiên {run_status['status']}: {len(results) - errors} dòng không gắn lỗi, {errors} dòng lỗi.")
     print(f"File lưu tại: {args.output.resolve()}")
+    if run_status["status"] != "completed":
+        sys.exit(3)
 
 
 if __name__ == "__main__":

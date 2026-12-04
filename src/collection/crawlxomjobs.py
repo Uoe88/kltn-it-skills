@@ -1,8 +1,13 @@
 """
-Xóm Jobs Crawler (jobs.xomdata.com) - Phase 1: Raw Data Collection
-
-
-
+Xóm Jobs Crawler (jobs.xomdata.com) 
+Cách chạy:
+    python src/collection/crawlxomjobs.py --from-date 20/11/2026  --to-date 04/12/2026 --delay 3 --category "DA" --limit-per-category 5 --append
+Trong đó: category là 1 trong các giá trị: BA: PM/BA, DA: Data Analyst, DE: Data Engineer, AI: AI Engineer, DS: Data Scientist (xem CATEGORY_CONFIG trong file)
+          --from-date và --to-date là ngày tháng theo định dạng dd/mm/yyyy
+          --limit-per-category là số lượng job tối đa muốn crawl cho mỗi category (để None nếu muốn crawl tất cả)
+          --delay là thời gian chờ giữa các request (giây)
+          --append là cờ để thêm dữ liệu vào file CSV nếu đã tồn tại, nếu không có thì sẽ ghi đè
+          Kết quả được lưu mặc định ở data/raw/xom_jobs.csv
 """
 
 from __future__ import annotations
@@ -363,7 +368,7 @@ REQUIREMENT_HEADINGS = (
     "qualifications", "your skills and experience", "skills and experience",
     "skills & experience", "must have", "nice to have", "job requirements",
     "yêu cầu công việc", "yêu cầu ứng viên", "yêu cầu", "kỹ năng", "what we’re looking For", "what we're looking for", "what we're looking for",
-    "Yêu cầu kinh nghiệm, học vấn",
+    "Yêu cầu kinh nghiệm, học vấn", "key competencies", "ideal background",
 )
 
 IGNORE_HEADINGS = (
@@ -809,6 +814,8 @@ def parse_date_arg(value: str) -> date:
     except ValueError as exc:
         raise argparse.ArgumentTypeError(f"Ngày không hợp lệ '{value}', dùng DD/MM/YYYY") from exc
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_OUTPUT = PROJECT_ROOT / "data" / "raw" / "xomjobs.csv"
 
 def main():
     parser = argparse.ArgumentParser(
@@ -818,7 +825,7 @@ def main():
         "--version", action="version", version=f"crawl_xomjobs.py {SCRIPT_VERSION}",
         help="In phiên bản script rồi thoát — dùng để kiểm tra đang chạy đúng bản mới hay bản cũ.",
     )
-    parser.add_argument("-o", "--output", type=Path, default=Path("xomjobs.csv"), help="Output CSV")
+    parser.add_argument("-o", "--output", type=Path, default=DEFAULT_OUTPUT, help="Output CSV")
     parser.add_argument("--from-date", type=parse_date_arg, default=DEFAULT_DATE_FROM,
                          help="Ngày đăng >= (DD/MM/YYYY), mặc định 01/07/2026")
     parser.add_argument("--to-date", type=parse_date_arg, default=DEFAULT_DATE_TO,
