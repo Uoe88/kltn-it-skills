@@ -1,0 +1,11 @@
+﻿metric,value
+N (JD trong mẫu),261
+JD mới gán nhãn bởi 2 người,261
+Đồng thuận thô 2 annotator,233/261 = 0.8927
+Cohen kappa 2 annotator,0.8836
+JD bất đồng đã thống nhất,28
+Accuracy,0.7548 (64 sai)
+Wilson 95% CI,[0.6991; 0.8030]
+Macro-F1 (13 nhóm),0.7777
+  bootstrap 95% CI,[0.7191; 0.8223]
+Số JD gold = Other,14/261 = 0.0536

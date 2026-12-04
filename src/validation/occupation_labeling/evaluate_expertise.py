@@ -7,8 +7,8 @@ Chạy:
 """
 import argparse, os, sys
 import numpy as np, pandas as pd
-from sklearn.metrics import precision_recall_fscore_support, f1_score, cohen_kappa_score, confusion_matrix
 
+from sklearn.metrics import precision_recall_fscore_support, f1_score, cohen_kappa_score
 ap = argparse.ArgumentParser()
 ap.add_argument('--sample', required=True, help='validation_set_v2_with_pred.csv (do make_validation_set_v2.py tạo ra)')
 ap.add_argument('--ann1', required=True); ap.add_argument('--ann2', required=True)
@@ -120,27 +120,9 @@ print('\n=== TỔNG HỢP ==='); print(summ.to_string(index=False, header=False)
 print('\n=== THEO NHÓM ==='); print(tab.round(4).to_string(index=False))
 
 # ---------- 6. Ma trận nhầm lẫn, lỗi, độ chính xác theo nguồn gốc nhãn ----------
-cm = pd.DataFrame(confusion_matrix(y, p, labels=l14), index=[f'gold:{l}' for l in l14], columns=[f'pred:{l}' for l in l14])
-cm.to_csv(A.out + 'confusion_matrix.csv', encoding='utf-8-sig')
 err = d[y != p]
 err[['job_uid', 'source', 'gold', 'pred_group', 'gold_source', 'conf_1', 'conf_2']].to_csv(A.out + 'errors_to_review.csv', index=False, encoding='utf-8-sig')
 print('\n=== LỖI THEO NHÃN CHUẨN (x/n JD -> nhóm hệ thống gán) ===')
 for g_, v in err.groupby('gold'): print(f'  {g_}: {len(v)}/{int((y==g_).sum())} ->', v.pred_group.value_counts().to_dict())
 
-d['ok'] = y == p
-gs = d.groupby('gold_source')['ok'].agg(accuracy='mean', n='size').round(4)
-gs.index = gs.index.map({'dong_thuan': 'dong_thuan (2 người đồng thuận ngay)', 'thong_nhat': 'thong_nhat (bất đồng, đã thống nhất)', 'gold_cu': 'gold_cu (tái sử dụng từ vòng trước)'})
-gs.to_csv(A.out + 'accuracy_by_gold_source.csv', encoding='utf-8-sig')
-print('\n=== ACCURACY THEO NGUỒN GỐC NHÃN ==='); print(gs.to_string())
-
-try:
-    import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
-    from sklearn.metrics import ConfusionMatrixDisplay
-    fig, ax = plt.subplots(figsize=(11, 9))
-    ConfusionMatrixDisplay(confusion_matrix(y, p, labels=l14, normalize='true'), display_labels=l14).plot(
-        ax=ax, xticks_rotation=45, values_format='.2f', cmap='Blues', colorbar=False)
-    ax.set_xlabel('Nhãn hệ thống'); ax.set_ylabel('Nhãn chuẩn (gold)'); plt.tight_layout()
-    plt.savefig(A.out + 'confusion_matrix.png', dpi=300)
-except Exception as e:
-    print('(bỏ qua hình ma trận nhầm lẫn:', e, ')')
 print(f'\nĐã ghi kết quả vào {A.out}')

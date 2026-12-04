@@ -1,0 +1,65 @@
+﻿job_uid,source,gold,pred_group,gold_source,conf_1,conf_2
+c7e9bf408291,ITviec,Backend,Fullstack,thong_nhat,2,3
+1db3fd38ead7,ITviec,Backend,Fullstack,dong_thuan,3,3
+fb87caa88135,ITviec,PM/BA,Fullstack,dong_thuan,2,2
+242dc0c2156f,ITviec,Architect,AI Engineer,dong_thuan,3,2
+3a5252ce1e0a,ITviec,PM/BA,AI Engineer,dong_thuan,2,2
+552f852fe3f3,ITviec,Other,AI Engineer,dong_thuan,2,3
+aedea2966ec5,ITviec,Architect,AI Engineer,thong_nhat,2,2
+f04bc5170922,ITviec,QA/Tester,AI Engineer,dong_thuan,3,3
+2603835ffe2f,XomJobs,Data Scientist,AI Engineer,thong_nhat,3,3
+fdbfd5f95933,ITviec,Data Scientist,AI Engineer,dong_thuan,2,3
+80844e8c1f3d,XomJobs,DevOps/SRE,AI Engineer,thong_nhat,2,2
+d37a2b35504b,ITviec,Other,AI Engineer,dong_thuan,2,3
+cbd1e8e7e433,ITviec,Other,AI Engineer,dong_thuan,2,3
+7560003a26fb,ITviec,Frontend,AI Engineer,dong_thuan,2,3
+cfec270d926d,ITviec,PM/BA,AI Engineer,dong_thuan,3,2
+a0b2afddbe8e,LinkedIn,Backend,DevOps/SRE,dong_thuan,2,2
+8662fd93c6a8,ITviec,Security,DevOps/SRE,dong_thuan,3,3
+acf4c62eeb28,ITviec,Security,DevOps/SRE,dong_thuan,3,3
+8d276a474280,ITviec,Security,DevOps/SRE,dong_thuan,3,3
+be057ea533a3,ITviec,Other,DevOps/SRE,dong_thuan,2,3
+5c6305cd3799,ITviec,PM/BA,DevOps/SRE,dong_thuan,3,3
+58db42f7479a,LinkedIn,AI Engineer,DevOps/SRE,dong_thuan,2,3
+4141936fa94f,ITviec,Other,DevOps/SRE,thong_nhat,2,2
+f999005958d5,ITviec,Backend,DevOps/SRE,dong_thuan,3,3
+052a11bb0e5f,LinkedIn,DevOps/SRE,Security,dong_thuan,2,3
+e85cae6ee39d,LinkedIn,DevOps/SRE,Security,thong_nhat,2,3
+3e6d4335be5e,ITviec,Other,Security,dong_thuan,2,3
+491bacf6acf2,ITviec,DevOps/SRE,Security,dong_thuan,2,3
+39d7369ca444,LinkedIn,DevOps/SRE,Security,dong_thuan,2,2
+f60d5a1b9caa,ITviec,Fullstack,Backend,thong_nhat,2,3
+d717d42b96f4,ITviec,Mobile,Backend,dong_thuan,3,3
+0e4a79dd4cbf,ITviec,Frontend,Backend,thong_nhat,2,3
+790565b38ac5,LinkedIn,Frontend,Backend,thong_nhat,2,3
+f9b7db1bb4e2,ITviec,Fullstack,Backend,dong_thuan,3,3
+d9ad5f1c854e,ITviec,Fullstack,Backend,dong_thuan,3,3
+592dbd45a967,XomJobs,Data Engineer,Data Analyst,dong_thuan,2,2
+3804327973b8,XomJobs,Data Scientist,Data Analyst,dong_thuan,2,2
+ce40ec0475ad,ITviec,Other,Data Analyst,thong_nhat,2,2
+82e155eda5b4,LinkedIn,AI Engineer,Architect,thong_nhat,2,3
+657050d9d10a,LinkedIn,Other,Architect,thong_nhat,2,2
+3bd0819cf628,ITviec,Other,Architect,thong_nhat,2,2
+45d00364d68a,XomJobs,Data Engineer,Architect,thong_nhat,2,2
+82471dd0f815,LinkedIn,Fullstack,Architect,thong_nhat,2,2
+a909976abb73,LinkedIn,Backend,Architect,dong_thuan,2,2
+53c3f8d61438,LinkedIn,Backend,Architect,dong_thuan,2,2
+77e61184f10d,ITviec,Other,Architect,dong_thuan,2,2
+f8ccde9e006d,LinkedIn,Backend,Architect,dong_thuan,2,2
+bbb1d4059209,XomJobs,Architect,Data Engineer,dong_thuan,2,3
+d4c6bb5f3323,XomJobs,Data Scientist,Data Engineer,dong_thuan,2,1
+bbfa6166efc5,XomJobs,Data Scientist,Data Engineer,thong_nhat,2,2
+d5b81fc2107c,XomJobs,Backend,Data Engineer,dong_thuan,2,2
+52ce3fa9a8ae,XomJobs,Architect,Data Engineer,dong_thuan,2,3
+30411f8ee5b8,XomJobs,Architect,Data Engineer,dong_thuan,2,3
+ba2b7ac866be,XomJobs,Data Analyst,PM/BA,thong_nhat,3,2
+37c5d02ee003,LinkedIn,Other,Mobile,thong_nhat,2,3
+510e755ea16a,LinkedIn,Other,Mobile,thong_nhat,2,3
+209a8db595c0,LinkedIn,Other,Mobile,thong_nhat,2,3
+5c110e23bc1b,LinkedIn,Other,Mobile,dong_thuan,2,3
+bd4a1b8a36db,ITviec,Backend,QA/Tester,dong_thuan,3,3
+749b70751c16,LinkedIn,Fullstack,Frontend,dong_thuan,3,3
+a4d9e4ecfb86,LinkedIn,Fullstack,Frontend,dong_thuan,3,3
+0affb4bdc01b,LinkedIn,Fullstack,Frontend,dong_thuan,2,2
+2684069f5153,LinkedIn,Fullstack,Frontend,dong_thuan,2,2
+ea1447d80854,ITviec,Data Analyst,Data Scientist,dong_thuan,2,3
