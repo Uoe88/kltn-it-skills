@@ -14,6 +14,8 @@ import streamlit as st
 
 import theme as T
 importlib.reload(T)
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 
 
 st.set_page_config(page_title="Phân tích kỹ năng IT Việt Nam", layout="wide")
@@ -821,6 +823,8 @@ def tab_rq3():
         st.caption("Điểm có quá ít JD được ẩn khỏi biểu đồ để tránh gây hiểu nhầm.")
 
     # ---------------- Khối 2: kỹ năng nổi trội ở bậc cao
+
+# ---------------- Khối 2: kỹ năng nổi trội ở bậc cao
     st.markdown("#### 2. Kỹ năng phân hóa ở nhóm cấp bậc cao (Senior / Lead+)")
     if lvl is None or lvl.empty:
         st.info("Chưa có rq3_level_skills.csv, hoặc không nhóm nghề nào đủ JD ở cả nhóm bậc thấp và bậc cao.")
@@ -843,20 +847,18 @@ def tab_rq3():
             l, r = st.columns(2)
             pair_h = bar_h(len(v))
             pair_t, pair_b = 100, 68
-
             fig = px.bar(v.iloc[::-1], x="diff_pp", y="skill_label", orientation="h", color="nhom",
-                         color_discrete_map={"Chỉ xuất hiện ở bậc cao": T.DARK, "Có ở cả hai nhóm bậc": T.SAGE},
-                         custom_data=["pct_low", "pct_high"],
-                         labels={"diff_pp": "Chênh lệch điểm % (cao trừ thấp)", "skill_label": "Kỹ năng", "nhom": ""},
-                         title="Chênh lệch tỷ lệ yêu cầu kỹ năng giữa 2 nhóm bậc (điểm %)", height=pair_h)
+                        color_discrete_map={"Chỉ xuất hiện ở bậc cao": T.DARK, "Có ở cả hai nhóm bậc": T.SAGE},
+                        custom_data=["pct_low", "pct_high"],
+                        labels={"diff_pp": "Chênh lệch điểm % (cao trừ thấp)", "skill_label": "Kỹ năng", "nhom": ""},
+                        title="Chênh lệch tỷ lệ yêu cầu kỹ năng giữa 2 nhóm bậc (điểm %)", height=pair_h)
             fig.update_traces(texttemplate="+%{x:.1f}", textposition="outside", cliponaxis=False,
-                              hovertemplate="<b>%{y}</b><br>Chênh lệch: +%{x:.1f} điểm %<br>"
+                            hovertemplate="<b>%{y}</b><br>Chênh lệch: +%{x:.1f} điểm %<br>"
                                             "Entry/Middle: %{customdata[0]:.1f}% JD<br>Senior/Lead+: %{customdata[1]:.1f}% JD<extra></extra>")
             fig.update_xaxes(range=[0, float(v.diff_pp.max()) * 1.25])
             fig = polish(fig, title_x=0.5, legend_x=0.5, margin_t=pair_t, margin_b=pair_b, margin_r=60)
             fig.update_xaxes(automargin=False)
             l.plotly_chart(fig, theme=None)
-
             cols = [c for c in ["pct_Entry", "pct_Middle", "pct_Senior", "pct_Lead+"] if c in v.columns]
             heat = v.set_index("skill_label")[cols]
             heat.columns = [c.replace("pct_", "") for c in cols]
@@ -867,6 +869,7 @@ def tab_rq3():
             fig = polish(fig, title_x=0.5, margin_t=pair_t, margin_b=pair_b, margin_r=30)
             fig.update_xaxes(automargin=False, ticklabelstandoff=8)
             r.plotly_chart(fig, theme=None)
+
 
 # ============================================================================= Trang 5: Nhân sự cao cấp theo thành phố (RQ4)
 def tab_rq4():
