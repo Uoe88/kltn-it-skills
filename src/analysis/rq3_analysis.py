@@ -7,15 +7,13 @@ rq3_analysis.py  -  Câu hỏi nghiên cứu 3
 
 THUẬT TOÁN
 Bước 1: Xác định trục phân tích level: Entry, Middle, Senior, Lead+ (level_group)
-Bước 2: Chỉ số độ rộng: số hard skill đã trừ nhãn lĩnh vực và loại trùng cha-con, cộng số nhóm skill (độ phức tạp tech stack).
-Bước 3: Skill hiếm theo nghề: có tần suất dưới 5% trong JD của chính nghề đó, tính trên mọi level. (kèm danh sách cần duyệt)
+Bước 2: Chỉ số độ rộng: số hard skill đã trừ nhãn lĩnh vực và loại trùng cha-con, cộng số nhóm skill .
+Bước 3: Skill hiếm theo nghề: có tần suất dưới 5% trong JD của chính nghề đó, tính trên mọi level.
 Bước 4: Xu hướng theo level trong từng nghề: Spearman giữa level thứ bậc (0-3) và chỉ số, CI 95% bootstrap, hiệu chỉnh Holm giữa các nghề.
-Bước 5: Bảng nghề x level: median, IQR, mean (chỉ số nhị phân thì báo tỷ lệ kèm CI Wilson).
-Bước 6: Skill hiếm của nghề: số skill hiếm, số skill hiếm lộ ra khi lấy mẫu con cùng cỡ.
+Bước 5: Bảng nghề x level: median, IQR, mean.
+Bước 6: Skill hiếm của nghề: số skill hiếmkhi lấy mẫu con cùng cỡ.
 Bước 7: Skill theo level: so nhóm thấp (Entry + Middle) với nhóm cao (Senior + Lead+) bằng chênh điểm phần trăm và kiểm định Fisher (Holm trong nghề); cờ only_high đánh dấu skill chỉ có ở nhóm cao, so với đường cơ sở hoán vị nhãn level. 
 BƯỚC 8: Output rq3_by_level.csv, rq3_rare_skills.csv, rq3_level_skills.csv. 
-
-Chạy: python pipeline/rq3_analysis.py --input data_private/jd_skill_binary.csv --outdir rq3_out --taxonomy data_private/skill_taxonomy.csv 
 """
 # Khai báo thư viện
 import argparse
