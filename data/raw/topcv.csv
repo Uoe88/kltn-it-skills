@@ -1,0 +1,244 @@
+﻿job_id,source_id,job_title,company_name,level,salary_raw,experience_raw,updated_at,deadline,location,job_url,description_raw,requirements_raw,skills_raw,expertise_category,crawled_at,error
+topcv_dd32e08e63436ea4,topcv,Chuyên Viên Khoa Học Dữ Liệu (DS),Công ty cổ phần chứng khoán FPT,,Thỏa thuận,1 năm,2026-09-17 00:00:00,2026-10-17 00:00:00, Hà Nội,https://www.topcv.vn/viec-lam/chuyen-vien-khoa-hoc-du-lieu-ds/2305399.html?ta_source=JobSearchList_LinkDetail&u_sr_id=kd8fFtn1QWjk3HePjym0A4bPll3vjyKtS6GYr2xp_1789901116,"Chủ động đề xuất, thiết kế, chịu trách nhiệm chính triển khai các giải pháp khoa học dữ liệu cùng chuyên gia và phối hợp chặt chẽ với các đơn vị kinh doanh/vận hành để giải quyết các bài toán thực tế có tính ứng dụng cao.
+Phân tích chuyên sâu và khám phá dữ liệu lớn, sử dụng các kỹ thuật xác suất thống kê, học máy và học sâu để phát hiện các xu hướng, hành vi ẩn và các yếu tố thúc đẩy hành động của khách hàng; từ đó xây dựng insight giá trị và hỗ trợ đề xuất chiến lược kinh doanh, thiết kế sản phẩm hoặc chiến dịch phù hợp.
+Phối hợp với ML Engineer / Data Engineer để đóng gói và triển khai mô hình. Thiết lập cơ chế monitoring, drift detection và cảnh báo suy giảm hiệu năng. Tham gia A/B testing và đánh giá tác động thực tế sau triển khai. Hỗ trợ cải tiến mô hình theo vòng đời MLOps.
+Làm việc chặt chẽ với chuyên gia phân tích đầu tư, tư vấn đầu tư và Product Owner để chuyển đổi bài toán kinh doanh thành bài toán dữ liệu. Giải thích kết quả mô hình một cách rõ ràng, có logic và phù hợp với ngữ cảnh đầu tư. Đảm bảo mô hình phản ánh đúng thực tiễn thị trường và hành vi khách hàng.","Độ tuổi dưới 26, tốt nghiệp Đại học trở lên các ngành: Khoa học Dữ liệu, Khoa học Máy tính, Toán/Thống kê, Tài chính định lượng, Kinh tế lượng hoặc các ngành liên quan..
+Có hiểu biết sâu và vận dụng thành thạo các kỹ thuật phân tích dữ liệu nâng cao, bao gồm kiểm định giả thuyết, phân tích nhân quả, xử lý mất cân bằng dữ liệu, phân tích chuỗi thời gian, mô hình suy diễn, vector embeddings
+Có kinh nghiệm chủ động triển khai các mô hình hoặc giải pháp phân tích phục vụ một hoặc nhiều mục tiêu như tăng trưởng kinh doanh, cá nhân hóa, tối ưu hóa vận hành, nâng cao trải nghiệm khách hàng…
+Có tối thiểu 1–3 năm kinh nghiệm trong lĩnh vực phân tích nâng cao, phát triển mô hình học máy/học sâu hoặc ứng dụng AI vào bài toán thực tiễn.
+Có khả năng phối hợp hiệu quả với các đơn vị kinh doanh/vận hành để hiểu bài toán, chuyển đổi thành giải pháp phân tích dữ liệu cụ thể, có giá trị ứng dụng cao và đo lường được hiệu quả. Có kinh nghiệm xử lý, trực quan hóa và diễn giải dữ liệu một cách sâu sắc, kết nối với nhu cầu kinh doanh và gợi ý hành động cụ thể. Thành thạo Python và các thư viện: Scikit-learn, XGBosst, LightGBM, PyTorch/ TensorFlow…
+Hiểu rõ và có khả năng tham gia triển khai các quy trình phát triển và vận hành mô hình (MLOps/LangOps), bao gồm xử lý dữ liệu, huấn luyện, đánh giá, kiểm thử, triển khai và giám sát mô hình.
+Có chứng chỉ tiếng Anh TOEIC 700 trở lên hoặc các chứng chỉ tương đương
+Ưu tiên ứng viên có kinh nghiệm sử dụng: Mlflow, Docker, Git, DVC, AWS, Azure, Databricks… Có hiểu biết về drift detection, monitoring. Có khả năng làm việc với dữ liệu quy mô lớn. Có tư duy hệ thống và nhạy cảm với rủi ro mô hình. Có kinh nghiệm trong lĩnh vực tài chính/chứng khoán, đã từng triển khai mô hình vào môi trường thực tế.",| Python | Scikit-learn | XGBoost | LightGBM | PyTorch | TensorFlow | Machine Learning | Deep Learning | AI | MLOps | Big Data | Docker | Git | AWS | Azure | TOEIC 700+ |,Data Scientist,2026-09-18 00:00:00,
+topcv_4ecd6e0a29630347,topcv,Senior Data Architect ( Data360),MISA,,70 - 120 triệu,Trên 5 năm,2026-09-13 00:00:00,2026-10-08 00:00:00,Hà Nội,https://www.topcv.vn/viec-lam/senior-data-architect-data360/2294556.html?ta_source=JobSearchList_LinkDetail&u_sr_id=kd8fFtn1QWjk3HePjym0A4bPll3vjyKtS6GYr2xp_1789901116,"Thiết kế kiến trúc tổng thể và các thành phần cốt lõi của Data Platform/Lakehouse, đảm bảo khả năng mở rộng, bảo mật, hiệu năng và vận hành ổn định.
+Dẫn dắt, review và phản biện các thiết kế kỹ thuật, giải pháp công nghệ, đảm bảo tuân thủ best practice và định hướng kiến trúc chung.
+Tối ưu hóa hệ thống dữ liệu lớn, xử lý các bài toán production phức tạp như CDC, streaming, batch/incremental processing, metadata scaling, high concurrency.","Tốt nghiệp Đại học trở lên về các chuyên ngành Công nghệ Thông tin, Khoa học dữ liệu hoặc Kỹ thuật phần mềm.
+Có trên 5 năm kinh nghiệm trong trong thiết kế, xây dựng, tối ưu hoặc vận hành Data Platform, Big Data Platform, Data Lake, Data Warehouse hoặc Lakehouse quy mô lớn, ưu tiên các hệ thống production có dung lượng từ hàng trăm TB đến vài PB.
+Có kinh nghiệm thực tế với các bài toán dữ liệu tăng trưởng liên tục như CDC, streaming, batch / incremental processing, incremental upsert / merge, replay / recovery, update / delete handling và đồng bộ dữ liệu gần thời gian thực.
+Hiểu sâu kiến trúc Data Platform / Lakehouse bao gồm các lớp object storage, lakehouse table format, columnar file format, distributed compute, orchestration, catalog / metadata, governance và serving layer.
+Thành thạo thiết kế và tối ưu physical data design cho bảng dữ liệu lớn hudi, iceberg, painmon, bao gồm partitioning, clustering, indexing, file layout, compaction, metadata scaling, resource sizing và capacity planning.",| NoSQL | SQL | Kafka | Data Governance | Spark | Data Architecture | AI |,Data Scientist,2026-09-18 00:00:00,
+topcv_e73f271ed53bc256,topcv,Thực Tập Sinh Data Scientist,SonatGame Studio,,Tới 7 triệu,Dưới 1 năm,2026-09-13 00:00:00,2026-10-31 00:00:00,Hà Nội,https://www.topcv.vn/viec-lam/thuc-tap-sinh-data-scientist/2218813.html?ta_source=JobSearchList_LinkDetail&u_sr_id=gDaMxpsBUwTPY30URuYwidOOLVRUf4NvBNQjr1wG_1789907681,"Hỗ trợ team Data Scientist trong các task phân tích dữ liệu cơ bản: cleaning, transformation, thống kê mô tả
+Viết SQL query đơn giản lấy data từ data warehouse phục vụ EDA
+Chạy script Python xử lý data dưới sự hướng dẫn của mentor: pandas, numpy
+Tạo visualization cơ bản (matplotlib) để hỗ trợ phân tích player behavior
+Chạy model tutorial (sklearn) trên dataset mẫu — hiểu flow train → predict → evaluate
+Tham gia quan sát quy trình ML pipeline: từ EDA → feature engineering → model training → handoff
+Tham dự meeting với stakeholder (PO, Game Designer) để hiểu bài toán game
+Ghi chép learning notes, viết summary công việc hàng ngày
+Ưu tiên: Đã từng dùng pandas, matplotlib qua course/project; Biết Git cơ bản (clone, commit, push)","Kiến thức (Knowledge):
+
+Sinh viên năm 3,4 chuyên ngành Khoa học Máy tính, Kỹ thuật phần mềm, Toán – Tin, Công nghệ thông tin hoặc các lĩnh vực liên quan
+Có ít nhất 2-3 tháng thực tập/ dự án về Data Science
+Statistics & Probability: Hiểu xác suất cơ bản, trung bình, phương sai
+ML/AI Fundamentals: Hiểu khái niệm ML cơ bản: supervised vs unsupervised, classification vs regression
+Deep Learning: Biết khái niệm neural network cơ bản (neuron, layer, activation)
+Experimentation: Hiểu khái niệm A/B test cơ bản (control vs treatment)
+Game Domain: Hiểu cơ bản về game mobile (thể loại, cách chơi, IAP concept)",| Python | SQL | Machine Learning | Deep Learning | AI | Scikit-learn | Git,Data Scientist,2026-09-18 00:00:00,
+topcv_a01940c14f06121c,topcv,Data Scientist,Công ty CP Giải pháp Thanh toán Việt Nam (VNPAY),,Thỏa thuận,1 năm,2026-09-15 00:00:00,2026-10-15 00:00:00,Hà Nội,https://www.topcv.vn/viec-lam/data-scientist/2207207.html?ta_source=JobSearchList_LinkDetail&u_sr_id=gDaMxpsBUwTPY30URuYwidOOLVRUf4NvBNQjr1wG_1789907681,"Thực hiện các nhiệm vụ được phân công theo yêu cầu của Lãnh đạo Phòng và Lãnh đạo Công ty
+
+Nghiên cứu, xây dựng, huấn luyện, tinh chỉnh và cải tiến các mô hình Machine Learning/Deep Learning phục vụ các bài toán thực tế trong doanh nghiệp
+Thiết kế và xây dựng các luồng kiểm thử, đánh giá chất lượng mô hình trước và sau khi triển khai vào môi trường production
+Theo dõi, phân tích và đánh giá hiệu năng mô hình trong quá trình vận hành; phát hiện các vấn đề như suy giảm chất lượng mô hình, dữ liệu thay đổi hoặc kết quả dự đoán không ổn định
+-Phối hợp xây dựng các công cụ, API hoặc hệ thống phục vụ triển khai, giám sát và khai thác mô hình Machine Learning
+ Phối hợp với các Phòng/Ban liên quan để thu thập yêu cầu, phân tích dữ liệu và hỗ trợ giải quyết các bài toán nghiệp vụ bằng khoa học dữ liệu
+Nghiên cứu và phát triển các giải pháp ứng dụng khoa học dữ liệu, Machine Learning, LLM hoặc AI Agent vào các bài toán thực tế trong doanh nghiệp"," Thành thạo ngôn ngữ lập trình Python và SQL
+Có kiến thức nền tảng tốt về xác suất thống kê, đại số tuyến tính và các phương pháp toán học ứng dụng trong khoa học dữ liệu
+Có kiến thức vững về Machine Learning, Deep Learning và kinh nghiệm triển khai các dự án có áp dụng thuật toán Machine Learning
+Có kiến thức về việc xây dựng hệ thống AI Agent hoặc LLM
+Có kinh nghiệm đánh giá hiệu năng mô hình Machine Learning trong môi trường production, bao gồm theo dõi chất lượng mô hình, phát hiện suy giảm hiệu năng và đề xuất phương án cải thiện
+có kinh nghiệm xây dựng API và làm việc với các nền tảng, công cụ xử lý dữ liệu như Spark, Airflow, Kafka
+Ưu tiên ứng viên có thêm kinh nghiệm về tham gia phát triển các dự án dùng Large Language Models, LLM-based applications hoặc Generative AI",Python | Pyspark | AI | Machine Learning | Deep Learning | SQL,Data Scientist,2026-09-18 00:00:00,
+topcv_902ff50d8d4b8430,topcv,Data Scientist,Công ty CP Giải pháp Thanh toán Việt Nam (VNPAY),,Thỏa thuận,1 năm,2026-09-15 00:00:00,2026-10-15 00:00:00,Hà Nội,https://www.topcv.vn/viec-lam/data-scientist/2301369.html?ta_source=JobSearchList_LinkDetail&u_sr_id=gDaMxpsBUwTPY30URuYwidOOLVRUf4NvBNQjr1wG_1789907681,"Thực hiện các nhiệm vụ được phân công theo yêu cầu của Lãnh đạo Phòng và Lãnh đạo Công ty.
+Nghiên cứu, xây dựng, huấn luyện, tinh chỉnh và cải tiến các mô hình Machine Learning/Deep Learning phục vụ các bài toán thực tế trong doanh nghiệp.
+Thiết kế và xây dựng các luồng kiểm thử, đánh giá chất lượng mô hình trước và sau khi triển khai vào môi trường production.
+Theo dõi, phân tích và đánh giá hiệu năng mô hình trong quá trình vận hành; phát hiện các vấn đề như suy giảm chất lượng mô hình, dữ liệu thay đổi hoặc kết quả dự đoán không ổn định.
+Phối hợp xây dựng các công cụ, API hoặc hệ thống phục vụ triển khai, giám sát và khai thác mô hình Machine Learning.
+Phối hợp với các Phòng/Ban liên quan để thu thập yêu cầu, phân tích dữ liệu và hỗ trợ giải quyết các bài toán nghiệp vụ bằng khoa học dữ liệu.
+Nghiên cứu và phát triển các giải pháp ứng dụng khoa học dữ liệu, Machine Learning, LLM hoặc AI Agent vào các bài toán thực tế trong doanh nghiệp.","Tốt nghiệp Đại học các chuyên ngành Công nghệ thông tin, Khoa học máy tính, Khoa học dữ liệu hoặc các ngành liên quan.
+Có trên 1 năm kinh nghiệm ở vị trí tương đương
+Thành thạo Python, PySpark và SQL
+Có kiến thức vững về Machine Learning, Deep Learning và kinh nghiệm triển khai các dự án có áp dụng thuật toán Machine Learning.
+Có kiến thức về việc xây dựng hệ thống AI Agent hoặc LLM
+Có kinh nghiệm đánh giá hiệu năng mô hình Machine Learning trong môi trường production, bao gồm theo dõi chất lượng mô hình, phát hiện suy giảm hiệu năng và đề xuất phương án cải thiện.
+Có kinh nghiệm xây dựng API và làm việc với các nền tảng, công cụ xử lý dữ liệu như Spark, Airflow, Kafka.
+Ưu tiên ứng viên đã tham gia phát triển các dự án ứng dụng Large Language Models, LLM-based applications hoặc Generative AI.",Python | Pyspark | AI | Machine Learning | Deep Learning | SQL,Data Scientist,2026-09-18 00:00:00,
+topcv_ada8c8fe1553d2c1,topcv,Head Of Data Tại UpBase-AI & Big Data Ecom Partner,CÔNG TY CỔ PHẦN CÔNG NGHỆ UPBASE,,Thỏa thuận,Trên 5 năm,2026-09-06 00:00:00,2026-10-15 00:00:00,Hà Nội,https://www.topcv.vn/viec-lam/head-of-data-tai-upbase-ai-big-data-ecom-partner/2292361.html?ta_source=JobSearchList_LinkDetail&u_sr_id=gDaMxpsBUwTPY30URuYwidOOLVRUf4NvBNQjr1wG_1789907681,"Xây dựng chiến lược dữ liệu tổng thể cho UpBase, phù hợp với định hướng trở thành AI & Big Data Ecommerce Partner.
+Thiết kế cơ cấu, vai trò, quy trình làm việc và lộ trình phát triển phòng Data gồm Data Analyst, Data Engineer, Analytics Engineer, Data Scientist/AI Engineer và các vị trí liên quan.
+Làm việc trực tiếp với BOD để xác định các bài toán dữ liệu trọng yếu phục vụ tăng trưởng kinh doanh, tối ưu vận hành và phát triển sản phẩm.
+Xây dựng hệ thống KPI, metric tree và bộ chỉ số chuẩn cho ecommerce, vận hành, tài chính, marketing, nhân sự và khách hàng.
+Tổ chức thu thập, chuẩn hóa, lưu trữ và quản trị dữ liệu từ nhiều nguồn: đơn hàng, doanh thu, chi phí, tồn kho, marketplace, website, CRM, ads, vận hành, quy trình nội bộ và các hệ thống liên quan.
+Phối hợp với đội Tech/Product để xây dựng data warehouse, data mart, dashboard, reporting system và nền tảng dữ liệu phục vụ phân tích/AI.
+Dẫn dắt việc xây dựng các dashboard quản trị cho BOD, Business, Operation, Marketing, Finance, HR và khách hàng doanh nghiệp.
+Phân tích dữ liệu để tạo insight, cảnh báo rủi ro, phát hiện cơ hội tăng trưởng và đề xuất hành động cụ thể.
+Phát triển các use case AI/ML trong ecommerce như dự báo doanh thu, dự báo tồn kho, tối ưu chi phí, phân khúc khách hàng, dự báo nhu cầu, recommendation và tự động hóa insight.","Có trên 5 năm kinh nghiệm trong lĩnh vực Data Analytics, Business Intelligence, Data Engineering, Data Science hoặc các vai trò liên quan.
+Có tối thiểu 3 năm kinh nghiệm quản lý đội nhóm Data hoặc dẫn dắt các dự án dữ liệu quy mô lớn.
+Ưu tiên ứng viên có kinh nghiệm trong ecommerce, retail, marketplace, SaaS, fintech, logistics, consumer goods hoặc các mô hình kinh doanh có dữ liệu vận hành lớn.
+Có khả năng xây dựng data strategy, data roadmap và data operating model từ giai đoạn đầu.
+Hiểu rõ hệ thống chỉ số ecommerce và business metrics: GMV, NMV, AOV, conversion rate, ROAS, CAC, LTV, retention, margin, inventory turnover, fulfillment SLA, productivity.
+Thành thạo SQL và có kinh nghiệm với BI tools như Power BI, Tableau, Looker Studio, Metabase hoặc công cụ tương đương.
+Có hiểu biết về data warehouse, ETL/ELT, data modeling, data pipeline, data quality và data governance.
+Có khả năng phân tích kinh doanh tốt, biết chuyển dữ liệu thành insight và khuyến nghị hành động.
+Có hiểu biết hoặc kinh nghiệm ứng dụng AI/ML vào dự báo, phân khúc, recommendation, optimization hoặc automation là lợi thế.
+Kỹ năng stakeholder management tốt, có khả năng làm việc với BOD, Tech, Product, Business, Operation, Finance, HR và khách hàng doanh nghiệp.",SQL | Python | Spark | Machine Learning ,Data Scientist,2026-09-18 00:00:00,
+topcv_31bbc65c194cc4c3,topcv,Data Science Expert,NGÂN HÀNG THƯƠNG MẠI CỔ PHẦN KỸ THƯƠNG VIỆT NAM,,Thỏa thuận,5 năm,2026-09-15 00:00:00,2026-10-15 00:00:00,Hồ Chí Minh,https://www.topcv.vn/viec-lam/data-science-expert/2302610.html?ta_source=JobSearchList_LinkDetail&u_sr_id=gDaMxpsBUwTPY30URuYwidOOLVRUf4NvBNQjr1wG_1789907681,"1. Forecasting & Planning
+
+Develop models for balance sheet and P&L forecasting
+Build driver-based and scenario forecasting models
+Improve forecast accuracy and reduce manual adjustments
+2. Profitability & Optimization
+
+Analyze profitability across customer, segment, product, channel
+Optimize pricing, marketing spend, and capital allocation
+3. Customer & Business Decisioning
+
+Develop models: churn, CLTV, next-best-action, cross/upsell
+Support business teams with actionable insights
+Improve commercial effectiveness and productivity
+4. Analytical Products & Automation
+
+Build reusable Data pipelines, ML pipelines, feature sets
+Develop dashboards and decision-support tools
+Automate reporting, analysis, insight generation","Strong background in Data Science / ML / Quantitative Analytics
+Proficient in Python, SQL, Spark
+Experience in Forecasting (time series), Causal inference, experimentation, Model validation & explainability
+Experience with data pipelines, ML pipelines, MLOps
+Strong business translation and stakeholder management
+Clear, concise communication of insights",SQL | Power BI | Tableu | Machine Learning | Data Modeling,Data Scientist,2026-09-18 00:00:00,
+topcv_18d99fd68b0e97b5,topcv,Chuyên Viên Quản Lý Rủi Ro Danh Mục (Portfolio Management),Vega Corporation,,20 - 40 triệu,2 năm,2026-08-30 00:00:00,2026-09-25 00:00:00,Hồ Chí Minh,https://www.topcv.vn/viec-lam/chuyen-vien-quan-ly-rui-ro-danh-muc-portfolio-management/2284845.html?ta_source=JobSearchList_LinkDetail&u_sr_id=gDaMxpsBUwTPY30URuYwidOOLVRUf4NvBNQjr1wG_1789907681,"1. Quản trị rủi ro & hiệu quả danh mục vay cá nhân
+
+Theo dõi, phân tích và đánh giá chất lượng danh mục vay cá nhân theo các chỉ số trọng yếu:
+FPD, DPD (DPD10/30/60/90), Roll-rate, NPL, WO, NetFlow, Loss-to-Sale...;
+
+Phân tích diễn biến danh mục theo thời gian, sản phẩm, kênh phân phối, score band, hành vi khách hàng, nhận diện sớm xu hướng rủi ro phát sinh;
+
+Theo dõi sự sai lệch giữa kế hoạch – thực tế (growth, risk, profitability), cảnh báo kịp thời các điểm vượt khẩu vị rủi ro.
+
+
+2. Kết nối quản trị danh mục với luồng Thẩm định – Phê duyệt
+
+Tham gia xây dựng luồng thẩm định/Underwriting để đánh giá hiệu quả chính sách phê duyệt sau giải ngân, phản hồi ngược (feedback loop) cho khâu đầu vào;
+
+Phân tích chất lượng phê duyệt theo từng rule, policy, segment (approval/decline, bad-rate theo rule, score band...);
+
+Đề xuất điều chỉnh rule phê duyệt, ngưỡng kiểm soát, logic auto/semi-auto approval dựa trên kết quả vận hành danh mục thực tế.
+
+3. Xây dựng báo cáo & hệ thống giám sát danh mục
+
+Xây dựng và vận hành các báo cáo định kỳ (ngày/tuần/tháng) phục vụ quản trị danh mục vay cá nhân;
+
+Thiết kế dashboard theo dõi early warning indicators (FPD, early DPD, roll-rate, bucket migration...);
+
+Chuẩn hóa định nghĩa chỉ số, logic tính toán, đảm bảo dữ liệu phục vụ Risk Committee / Management nhất quán và đáng tin cậy.
+
+
+4. Tham gia xây dựng chính sách & kế hoạch danh mục
+
+Tham gia xây dựng, rà soát và cập nhật chính sách quản trị danh mục vay cá nhân:
+khẩu vị rủi ro, ngưỡng cảnh báo, nguyên tắc kiểm soát tăng trưởng – rủi ro;
+
+Phối hợp xây dựng kế hoạch danh mục (Portfolio Plan) theo tháng/quý/năm: tăng trưởng, NPL mục tiêu, kế hoạch WO;
+
+Đánh giá tác động rủi ro khi triển khai sản phẩm mới, kênh mới hoặc thay đổi chính sách đối với danh mục hiện hữu.","1. Trình độ
+
+Tốt nghiệp Cử nhân trở lên các ngành:
+Tài chính – Ngân hàng, Quản trị rủi ro, Kinh tế, Toán – Thống kê, Hệ thống thông tin, Phân tích dữ liệu hoặc các ngành liên quan;
+
+Tiếng Anh đọc hiểu tài liệu chuyên môn; giao tiếp là lợi thế.
+
+
+2. Kinh nghiệm
+
+Tối thiểu 02 năm kinh nghiệm trong một hoặc nhiều mảng:
+Quản trị danh mục vay cá nhân, Quản lý rủi ro tín dụng, Underwriting, Risk Analytics tại ngân hàng/tổ chức tài chính;
+
+Có hiểu biết thực tế về sản phẩm vay cá nhân/cash loan/payday/BNPL;
+
+Nắm vững các chỉ số quản trị danh mục: FPD, DPD, NPL, Roll-rate, WO;
+
+Thành thạo SQL, công cụ BI (Power BI, Tableau...); biết Python là lợi thế.",Power BI | Tableu | Python,Data Scientist,2026-09-18 00:00:00,
+topcv_9c812b99ef74a19c,topcv,Data Scientist (Senior/Expert) - Hà Nội - ID2649,Ngân Hàng TMCP Việt Nam Thịnh Vượng (VPBank),,Thỏa thuận,3 năm,2026-08-30 00:00:00,2026-09-25 00:00:00,Hà Nội,https://www.topcv.vn/brand/vpbank/tuyen-dung/data-scientist-senior-expert-ha-noi-id2649-j2285282.html?ta_source=JobSearchList_LinkDetail&u_sr_id=gDaMxpsBUwTPY30URuYwidOOLVRUf4NvBNQjr1wG_1789907681,"1. Tham gia và phối hợp triển khai các giải pháp khoa học dữ liệu và trí tuệ nhân tạo cho các đơn vị trong ngân hàng
+
+Đề xuất và tham gia triển khai các giải pháp khoa học dữ liệu cùng chuyên gia và phối hợp chặt chẽ với các đơn vị kinh doanh/vận hành để giải quyết các bài toán thực tế có tính ứng dụng cao
+Ứng dụng các kỹ thuật phân tích nâng cao, xác suất thống kê, học máy, học sâu và GenAI để khám phá hành vi và thấu hiểu khách hàng, từ đó đưa ra insight có giá trị nhằm thúc đẩy kinh doanh
+Tham gia phát triển các mô hình học máy, học sâu và ứng dụng GenAI nhằm phục vụ các mục tiêu như: dự báo khách hàng rời đi (churn prediction), bán chéo/sản phẩm (cross/up-sell), phân khúc khách hàng (segmentation), dự đoán giá trị vòng đời khách hàng (CLTV), và cá nhân hóa trải nghiệm khách hàng
+Tham gia xây dựng sản phẩm AI/ML/GenAI hỗ trợ tự động hóa và tối ưu hóa các quy trình vận hành ngân hàng từ xử lý hồ sơ, thẩm định, hỗ trợ chăm sóc khách hàng đến vận hành nội bộ, ...
+2. Nghiên cứu & cập nhật kỹ thuật, công nghệ mới
+
+Thường xuyên nghiên cứu, cập nhật các xu hướng, kỹ thuật tiên tiến trong lĩnh vực phân tích dữ liệu, học máy, học sâu và/hoặc GenAI theo định hướng từ cấp quản lý hoặc chuyên gia nội bộ.
+Chủ động tìm hiểu và thử nghiệm các công nghệ, framework và mô hình mới để nâng cao hiệu quả triển khai giải pháp dữ liệu và AI tại ngân hàng.
+Tích cực tham gia các diễn đàn chuyên môn, hội thảo nội bộ/ngoại bộ, seminar nhằm mở rộng kiến thức và chia sẻ kinh nghiệm thực tiễn với đội nhóm.","Các kinh nghiệm liên quan/ Relevant Experience
+
+Tối thiểu 3-5 năm kinh nghiệm làm việc về phân tích nâng cao/ phát triển mô hình học máy/ học sâu, và/hoặc ứng dụng AI/GenAI.
+Kinh nghiệm phát triển các phân tích nâng cao, xây dựng và triển khai mô hình dự báo/mô hình học máy/ học sâu và/hoặc ứng dụng AI/GenAI trên các nền tảng cloud phổ biến như AWS, Azure, Google Cloud, và/hoặc Databricks,....
+Kinh nghiệm phân tích dữ liệu và báo cáo; có khả năng diễn giải dữ liệu và đưa ra các gợi ý hành động cụ thể, phục vụ các mục tiêu kinh doanh.
+Kinh nghiệm phối hợp và làm việc nhóm (bao gồm các nhóm kỹ thuật và kinh doanh) để triển khai giải pháp.
+Kinh nghiệm làm việc với SQL và Excel để xử lý và phân tích dữ liệu.
+Ưu tiên ứng viên có kinh nghiệm làm việc tại các tổ chức lớn",Python | Gen AI | Machine Learning | Excel | SQL | Cloud,Data Scientist,2026-09-18 00:00:00,
+topcv_5ca1cd47ecbc1392,topcv,Data Scientist Nghỉ Thứ 7 - Chủ Nhật Tại Hà Nội,CÔNG TY TNHH ĐẦU TƯ VÀ KỸ THUẬT CÔNG NGHỆ XANH,,35 - 50 triệu,3 năm,2026-08-30 00:00:00,2026-09-25 00:00:00,Hà Nội,https://www.topcv.vn/viec-lam/data-scientist-nghi-thu-7-chu-nhat-tai-ha-noi/2285101.html?ta_source=JobSearchList_LinkDetail&u_sr_id=gDaMxpsBUwTPY30URuYwidOOLVRUf4NvBNQjr1wG_1789907681,"Xây dựng mô hình tìm kiếm khách hàng, mô hình chấm điểm gian lận/tín nhiệm, các mô hình cảnh báo sớm phục vụ cho các sản phẩm tài chính.
+Phối hợp với Product và Business để định nghĩa các sản phẩm Machine Learning, tập trung chủ yếu vào sản phẩm tài chính vay cá nhân và SME.
+Tiến hành làm sạch, chiết xuất các đặc trưng để phục vụ xây dựng mô hình.
+Bổ sung đặc trưng mới, khám phá các cách tiếp cận mới để nâng cao chất lượng mô hình
+Xây dựng pipeline để liên tục validate và tối ưu chất lượng mô hình
+Phân tích và diễn giải các mô hình với các bên liên quan","Tốt nghiệp Đại học/học viện chuyên ngành Thống kê, Toán học, CNTT, Khoa học máy tính, Kỹ thuật phần mềm hoặc các lĩnh vực liên quan.
+Có ít nhất 3 năm kinh nghiệm thực tế về Khoa học dữ liệu
+Thành thạo Python, SQL (truy vấn dữ liệu tốt). Thành thạo Pandas, NumPy
+Hiểu rõ: Machine Learning (classification, regression, clustering...), Feature engineering, Model evaluation (precision,auc, gini)
+Có tư duy tốt về business risk
+Tư duy logic, sáng tạo
+Chủ động trong công việc
+Chịu được áp lực tốt
+Kỹ năng làm việc độc lập, chịu được áp lực
+Ưu tiên ứng viên có nhiều kinh nghiệm xây dựng các mô hình mảng tài chính: credit scoring / risk model",Python | Feature Engineering |  Machine Learning | SQL,Data Scientist,2026-09-18 00:00:00,
+topcv_b986a99c064078ca,topcv,"Chuyên Viên, Chuyên Viên Cao Cấp Khoa Học Dữ Liệu - Data Scientist - Khối Dữ Liệu (2026TD450984)",NGÂN HÀNG TMCP QUÂN ĐỘI -- MBBANK,,Thỏa thuận,2 năm,2026-08-30 00:00:00,2026-09-26 00:00:00,Hà Nội,https://www.topcv.vn/brand/nganhangthuongmaicophanquandoi/tuyen-dung/chuyen-vien-chuyen-vien-cao-cap-khoa-hoc-du-lieu-data-scientist-khoi-du-lieu-2026td450984-j2285613.html?ta_source=JobSearchList_LinkDetail&u_sr_id=gDaMxpsBUwTPY30URuYwidOOLVRUf4NvBNQjr1wG_1789907681,"Thực hiện các nhiệm vụ định kì của phòng theo lĩnh vực được phân công bao gồm: khai phá dữ liệu, phân tích chuyên sâu, xây dựng và làm giàu kho dữ liệu đặc trưng, phát triển mô hình phục vụ kinh doanh (tiềm năng bán, upsale, cross sale, chống churn ...)
+Thực hiện xây dựng và phát triển các mô hình phục vụ đáp ứng nhu cầu và hỗ trợ ra quyết định kinh doanh trên lĩnh vực được phân công
+Thực hiện công tác điều chỉnh, vận hành, tối ưu hóa các mô hình hiện hữu phục vụ đáp ứng nhu cầu và đạt hiệu quả kinh doanh cao.
+Tham gia và báo cáo lãnh đạo dự án, lãnh đạo khối các dự án về công tác xây dựng mô hình phân tích dữ liệu được phân công","Cử nhân chuyên ngành kinh tế, tài chính, ngân hàng, khoa học dữ liệu, khoa học máy tính, thống kê, Toán tin... hoặc các chuyên ngành liên quan
+
+Ưu tiên có chứng chỉ hoặc có kinh nghiệm sử dụng thành thạo ngôn ngữ, công cụ xử lý dữ liệu lớn, và các chứng chỉ kĩ năng về khoa học dữ liệu: Data science, Data engieering, Data analysis, Python, Spark, SQL, Tableau, Power BI, Oracle, Data visualization
+
+Tối thiểu có kinh nghiệm 02 năm phân tích dữ liệu, khoa học máy tính hoặc các vị trí tương đương làm việc với dữ liệu lớn, có kinh nghiệm xây dựng các mô hình dự đoán, học máy
+Có năng lực lập trình sử dụng những ngôn ngữ phổ biến trong xử lý dữ liệu như Python, R, Matlab, Sql,...
+Có kinh nghiệm tương tác, sử dụng, phát triển, xử lý dữ liệu trên các hệ thống dữ liệu lớn hoặc các công cụ xử lý dữ liệu lớn Spark, Hadoop, S3 storage...
+Có hiểu biết về các thuật toán nói chung, đặc biệt các thuật toán học máy.
+Hiểu và sử dụng kiến thức thống kê, toán học ứng dụng trong quản lý chất lượng và phát triển mô hình.
+Ưu tiên có hiểu biết hoặc đã sử dụng các thuật toán khai phá dữ liệu trong thực tế.
+Có kinh nghiệm sử dụng các công cụ trực quan hóa dữ liệu, matplotlib, tableau,...
+Có tư duy logic tốt, có khả năng thiết kế, giải quyết các bài toán, vấn đề liên quan đến dữ liệu và sử dụng dữ liệu.
+Ưu tiên có kinh nghiệm trong lĩnh vực tài chính - ngân hàng
+MB Bank yêu cầu ứng viên ứng tuyển cần cung cấp chi tiết các thông tin sau:
+
+Thông tin cá nhân: Họ và tên, Ngày tháng năm sinh, Giới tính
+Số điện thoại và Email liên hệ
+Trình độ học vấn, Trường đã tốt nghiệp
+Kinh nghiệm làm việc
+Từ 3 - 5 kỹ năng nổi bật
+Nguồn Tuyển dụng
+Vì sao Bạn nên đảm bảo đầy đủ thông tin khi ứng tuyển?
+
+Hồ sơ của Bạn sẽ được đánh giá nhanh chóng.
+Đối với các hồ sơ đáp ứng đầy đủ thông tin và tiêu chí tuyển dụng phù hợp, MB Bank sẽ chủ động liên hệ phỏng vấn trong thời gian sớm nhất.
+Ứng viên vui lòng kiểm tra email và điện thoại thường xuyên để không bỏ lỡ lịch hẹn phỏng vấn.",Python | R | SQL | Spark | Oracle | Power BI | Tableu,Data Scientist,2026-09-18 00:00:00,
+topcv_c1e479945a4b4e84,topcv,Data Science Intern,CÔNG TY CỔ PHẦN ĐẦU TƯ FINPROS,,3 - 5 triệu,,2026-09-13 00:00:00,2026-10-09 00:00:00,Hà Nội,https://www.topcv.vn/viec-lam/data-science-intern/2005516.html?ta_source=JobSearchList_LinkDetail&u_sr_id=gDaMxpsBUwTPY30URuYwidOOLVRUf4NvBNQjr1wG_1789907681,"Assist in researching, developing, and implementing predictive models for financial time series analysis.
+Support the development and backtesting of systematic trading strategies utilizing technical indicators, Machine Learning (ML), and Deep Learning (DL) methodologies.
+Contribute to enhancing model performance through feature engineering, hyperparameter optimization, and rigorous evaluation processes.
+Assist senior team members in maintaining, updating, and deploying ML/DL pipelines to ensure reliability and adaptability within live trading environments.
+Work closely with Data Engineers and Developers to facilitate the seamless integration of research models into production systems.
+Participate in monitoring strategy performance and refining models in response to market dynamics and real-world trading results.
+
+We are looking for candidates with a solid background in Machine Learning, Deep Learning, and Mathematics, including:
+
+Strong mathematical foundations, particularly in Linear Algebra, Calculus, Probability, Statistics, and Optimization.
+Good understanding of fundamental Machine Learning concepts, including regression, classification, clustering, data preprocessing, model evaluation, and performance optimization.
+Familiarity with ensemble learning techniques such as bagging and boosting, as well as regularization methods (L1/L2).
+Basic knowledge of neural networks and practical experience working with PyTorch.
+Understanding of common Deep Learning architectures, including RNNs, LSTMs, and CNNs.
+Experience handling time-series data, including data preparation, feature engineering, and predictive modeling.
+Proficiency in Python and hands-on experience with major ML/DL frameworks such as scikit-learn, TensorFlow, and PyTorch.","We are looking for candidates with a solid background in Machine Learning, Deep Learning, and Mathematics, including:
+
+Strong mathematical foundations, particularly in Linear Algebra, Calculus, Probability, Statistics, and Optimization.
+Good understanding of fundamental Machine Learning concepts, including regression, classification, clustering, data preprocessing, model evaluation, and performance optimization.
+Familiarity with ensemble learning techniques such as bagging and boosting, as well as regularization methods (L1/L2).
+Basic knowledge of neural networks and practical experience working with PyTorch.
+Understanding of common Deep Learning architectures, including RNNs, LSTMs, and CNNs.
+Experience handling time-series data, including data preparation, feature engineering, and predictive modeling.
+Proficiency in Python and hands-on experience with major ML/DL frameworks such as scikit-learn, TensorFlow, and PyTorch.",Python | Machine Learning | Deep Learning,Data Scientist,2026-09-18 00:00:00,
