@@ -455,7 +455,7 @@ def main():
     # 2a Khử trùng lặp tin tuyển dụng, hợp nhất thông tin và xuất danh sách các cặp nghi trùng
     n0 = len(df)
     df, review = dedupe(df)
-    review_path = results_dir / "dedupe_review_1.csv"
+    review_path = results_dir / "dedupe_review.csv"
     review.to_csv(review_path, index=False, encoding="utf-8-sig", quoting=csv.QUOTE_NONNUMERIC)
     rep.append(
         f"[2] Dedupe: {n0} -> {len(df)} dòng (bỏ {n0 - len(df)}); "
