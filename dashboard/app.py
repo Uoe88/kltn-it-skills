@@ -508,7 +508,7 @@ def tab_rq1():
     st.markdown(f"#### 1. Tổng quan nhóm nghề: {role}")
     best = sub.sort_values("pct", ascending=False).iloc[0]
     c = st.columns(3)
-    card(c[0], "Số tin có hard skill", f"n = {n:,}", f"nhóm nghề {role}", height=132)
+    card(c[0], "Số tin có kỹ năng chuyên môn", f"n = {n:,}", f"nhóm nghề {role}", height=132)
     card(c[1], "Kỹ năng đứng đầu", best.skill_label, f"xuất hiện trong {best.pct:.1f}% JD", height=132)
     if len(pairs):
         p0 = pairs.iloc[0]
@@ -612,8 +612,8 @@ def tab_rq1():
 
     # ---------------- Khối 4: chi tiết nâng cao
     with st.expander("Chi tiết nâng cao", expanded=False):
-        t1, t2 = st.tabs(["1. Kỹ năng thay thế nhau (Cạnh tranh stack)",
-                          "2. Quan hệ phụ thuộc cao (Gợi ý mở rộng Taxonomy)"])
+        t1, t2 = st.tabs(["1. Kỹ năng thay thế nhau",
+                          "2. Cặp kỹ năng có quan hệ phụ thuộc cao"])
         with t1:
             _rq1_substitutes(cr, role)
         with t2:
@@ -703,19 +703,34 @@ def tab_rq2():
     ai_metric = next((m for m in tech if "AI/ML" in str(m) or "rộng" in str(m)), tech[0] if tech else None)
     wanted = [("Cloud/DevOps", "Cloud/DevOps"), ("AI/GenAI", ai_metric), ("Tiếng Anh", "Tiếng Anh"), ("Tiếng Nhật", "Tiếng Nhật")]
     wanted = [(shown, raw) for shown, raw in wanted if raw is not None and raw in set(view["metric"])]
-    st.markdown("#### 1. Thống kê tỷ lệ yêu cầu Cloud, AI và Ngoại ngữ theo nhóm nghề")
-    if wanted:
-        m = view.pivot_table(index="role", columns="metric", values="pct")
-        m = m[[raw for _, raw in wanted]]
+
+    st.markdown("#### 1. Thống kê số lượng tin yêu cầu Cloud, AI và Ngoại ngữ theo nhóm nghề")
+    cnt_col = "n_matched" if "n_matched" in view.columns else next(
+        (c for c in ["n_jobs_has_skill", "count", "n", "n_jd"] if c in view.columns), None
+    )
+    role_rows = [r for r in order if r != ALL_ROLES]
+
+    if wanted and cnt_col is not None and role_rows:
+        m = view[view["role"].isin(role_rows)].pivot_table(
+            index="role", columns="metric", values=cnt_col, aggfunc="sum", fill_value=0
+        )
+        m = m.reindex(columns=[raw for _, raw in wanted], fill_value=0)
         m.columns = [shown for shown, _ in wanted]
-        m = m.reindex(index=order)
-        fig = px.imshow(m.round(1), aspect="auto", text_auto=".0f", color_continuous_scale=T.SEQ,
-                        labels=dict(color="% JD", x="", y=""), height=bar_h(len(m), per=28))
+        m = m.reindex(index=role_rows, fill_value=0).round(0).astype(int)
+
+        fig = px.imshow(
+            m,
+            aspect="auto",
+            text_auto=",d",
+            color_continuous_scale=T.SEQ,
+            labels=dict(color="Số tin", x="", y=""),
+            height=bar_h(len(m), per=28),
+        )
         fig.update_xaxes(side="top")
-        fig.update_traces(hovertemplate="<b>%{y}</b><br>%{x}: %{z:.1f}% JD<extra></extra>")
+        fig.update_traces(hovertemplate="<b>%{y}</b><br>%{x}: %{z:,} tin<extra></extra>")
         show(fig)
     else:
-        st.info("Chưa đủ dữ liệu để vẽ heatmap tổng hợp.")
+        st.info("Chưa đủ dữ liệu hoặc không tìm thấy cột số lượng tin để vẽ heatmap tổng hợp.")
 
     # ---------------- Khối 2: 4 phần (cột 1 = nhãn nhóm nghề, cột 2-3-4 = 3 biểu đồ bằng nhau)
     st.markdown("#### 2. So sánh chi tiết theo từng nhóm năng lực")
