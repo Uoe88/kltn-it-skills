@@ -185,27 +185,10 @@ def dedupe(df: pd.DataFrame):
     df["_ck"] = df["company_name"].map(company_key)  
     anon = df["_tk"].str.startswith("__notitle_") | df["_ck"].str.startswith("__nocompany_")
 
-    # (b) nhóm tin theo khóa; city "Không rõ" không suy luận, tự thành một nhóm riêng
+    # (b) nhóm tin theo khóa; city "Không rõ" không suy luận
     df["_city"] = df["city"]
     df["_grp"] = df.groupby(["_tk", "_ck", "_city"], sort=False).ngroup()   # cùng khóa = cùng 1 tin 
-
-    # # (a) khóa rỗng -> khóa riêng cho từng tin (dựa trên URL, ổn định giữa các lần chạy)
-    # ident = df["job_url"].where(df["job_url"].notna(), pd.Series("row" + df.index.astype(str), index=df.index))
-    # for col, tag in (("_tk", "__notitle_"), ("_ck", "__nocompany_")):
-    #     m = df[col].eq("")
-    #     df.loc[m, col] = tag + ident[m].astype(str)
-    # anon = df["_tk"].str.startswith("__notitle_") | df["_ck"].str.startswith("__nocompany_")
-    # df["_city"] = df["city"]
-    # df["city_inferred"] = False
-
-    # (b) city "Không rõ" -> mượn city nếu (title, công ty) chỉ có đúng 1 city cụ thể ở các tin khác
-    # df["_city"] = df["city"]
-    # g_known = df[df["city"].ne(UNKNOWN_CITY) & ~anon].groupby(["_tk", "_ck"])["city"]
-    # only = g_known.first()[g_known.nunique() == 1].to_dict()       # {(title, công ty): city duy nhất}
-    # fill = pd.Series(list(zip(df["_tk"], df["_ck"])), index=df.index).map(only)
-    # infer = df["city"].eq(UNKNOWN_CITY) & ~anon & fill.notna()
-    # df.loc[infer, "_city"] = fill[infer]
-    # df["city_inferred"] = infer                                    
+                                   
 
     # (c) cặp title gần giống để review tay: so sánh trên title DUY NHẤT trong mỗi (công ty, city), bỏ tin ẩn danh
     review = []
@@ -429,7 +412,7 @@ def add_level(df):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--input", default=r"data/raw/jobs_raw.xlsx")
-    ap.add_argument("--preprocessing", default=r"data/preprocessing", help="Thư mục chứa jobs_clean_1.csv")
+    ap.add_argument("--preprocessing", default=r"data/preprocessing", help="Thư mục chứa jobs_clean.csv")
     ap.add_argument("--reference", default=r"data/reference", help="Thư mục chứa level_map.csv")
     ap.add_argument("--results", default=r"results/clean", help="Thư mục chứa dedupe_review_1.csv và báo cáo")
     ap.add_argument("--as-of", default=None, help="ngày 'hôm nay' để cờ crawled_at bất thường (YYYY-MM-DD)")
@@ -555,7 +538,7 @@ def main():
     assert df["level_group"].dropna().isin(G).all(), "level_group hỏng"
     assert df["exp_group"].isin(["0–1", "2–3", "4–5", "6–8", "9+", "Không rõ"]).all(), "exp_group hỏng"
 
-    jobs_clean_path = preprocessing_dir / "jobs_clean_1.csv"
+    jobs_clean_path = preprocessing_dir / "jobs_clean.csv"
     level_map_path = reference_dir / "level_map.csv"
     report_path = results_dir / "clean_report.txt"
 
