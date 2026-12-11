@@ -14,12 +14,8 @@ Mật độ của một nhóm kỹ năng trong một nhóm nghề = % JD của n
 Mẫu số:
     - Cloud/DevOps, AI/GenAI: chỉ tính JD có trích được hard skill (has_skills == 1),
     - Ngoại ngữ: tính trên TẤT CẢ JD của nhóm nghề.
+    - n_jobs < min-n thì đánh dấu small_sample = True (mặc định 30).
 
-Tùy chọn:
-    --with-total  thêm dòng "ALL" (gộp mọi nhóm nghề) vào mỗi bảng, cùng quy tắc mẫu số.
-    --min-n       n_jobs < min-n thì đánh dấu small_sample = True (mặc định 30).
-
-Chạy: python src/rq2_analysis.py --input data/derived/jd_skill_binary.csv --taxonomy data/reference/skill_taxonomy.csv --outdir results/rq2_out --with-total
 """
 import argparse
 import re

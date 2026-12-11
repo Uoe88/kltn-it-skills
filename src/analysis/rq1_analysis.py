@@ -12,8 +12,6 @@ Bước 4: Tổ hợp trong tập core + common:
 - Cặp: Tính P(B|A), P(A|B), Jaccard, phi, tỷ lệ kỳ vọng nếu độc lập, chênh lệch thực tế trừ kỳ vọng. Loại bỏ 1 số cặp con-cha theo luật roll-up (skill_implied_pairs.csv). Gắn nhãn ứng viên: cặp xuất hiện nhiều, cặp có thể thay thế nhau (phi âm).
 - Bộ ba: support và kỳ vọng nếu chỉ có tương tác cặp.
 - Tiến hành dán nhãn các cặp: cặp xuất hiện nhiều, cặp có thể thay thế nhau (phi âm), bộ ba xuất hiện nhiều, cặp tỷ lệ thấp hầu như không có ý nghĩa để trống
-
-Chạy: python rq1_analysis.py --input jd_skill_binary.csv --outdir rq1_out [--report --extras]
 """
 # Khai báo các thư viện
 import argparse

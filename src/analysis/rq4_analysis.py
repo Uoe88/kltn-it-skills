@@ -12,7 +12,6 @@ THUẬT TOÁN
   4. Thành phố có ít hơn --min-n job (đã biết level) bị gắn cờ mẫu nhỏ, vẫn nằm trong file kết quả.
   5. Output rq4_city_level.csv.
 
-Chạy: python pipeline/rq4_geography.py --input data_private/jd_skill_binary.csv --outdir rq4_out
 """
 import argparse
 from pathlib import Path

@@ -2,8 +2,7 @@
 """Chạy rq1_analysis, rq2_bara, rq3_analysis, rq4_geography và ghi kết quả vào results/ cho dashboard đọc.
 
 Cách chạy 
-    python src/run_all.py --input data/derived/jd_skill_binary.csv --taxonomy data/reference/skill_taxonomy.csv
-Đặt run_all.py cùng thư mục với 4 script rq*. Cần: pandas, numpy, scipy, openpyxl (rq2 ghi .xlsx).
+    python src/analysis/run_all.py --input data/derived/jd_skill_binary.csv --taxonomy data/reference/skill_taxonomy.csv
 """
 import argparse
 import os

@@ -2,8 +2,7 @@
 rq3_analysis.py  -  Câu hỏi nghiên cứu 3
 
 "Độ rộng kỹ năng và độ phức tạp tech stack của từng nhóm nghề (Frontend, Backend, Data Engineer,
- Data Scientist, AI Engineer) thể hiện ra sao ở các mức level khác nhau, và các level cao (Senior, Lead+)
- có thêm những kỹ năng khó, hiếm mà level thấp không có hay không?"
+ Data Scientist, AI Engineer) thể hiện ra sao ở các mức level khác nhau?"
 
 THUẬT TOÁN
 Bước 1: Xác định trục phân tích level: Entry, Middle, Senior, Lead+ (level_group)
@@ -13,7 +12,7 @@ Bước 4: Xu hướng theo level trong từng nghề: Spearman giữa level th�
 Bước 5: Bảng nghề x level: median, IQR, mean.
 Bước 6: Skill hiếm của nghề: số skill hiếmkhi lấy mẫu con cùng cỡ.
 Bước 7: Skill theo level: so nhóm thấp (Entry + Middle) với nhóm cao (Senior + Lead+) bằng chênh điểm phần trăm và kiểm định Fisher (Holm trong nghề); cờ only_high đánh dấu skill chỉ có ở nhóm cao, so với đường cơ sở hoán vị nhãn level. 
-BƯỚC 8: Output rq3_by_level.csv, rq3_rare_skills.csv, rq3_level_skills.csv. 
+Output rq3_by_level.csv, rq3_rare_skills.csv, rq3_level_skills.csv. 
 """
 # Khai báo thư viện
 import argparse
