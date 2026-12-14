@@ -24,18 +24,17 @@ import numpy as np
 import pandas as pd
 # Khai báo nhóm nghề, các kĩ năng liên quan
 TARGET_ROLES = ["Backend", "Frontend", "Data Engineer", "Data Scientist", "AI Engineer"]
-LANGUAGE_SKILL_COLS = {"skill_english", "skill_japanese", "skill_french"}
-
+LANGUAGE_SKILL_COLS = {"skill_english", "skill_japanese"}
 DEFAULT_DOMAIN_COLS = "artificial_intelligence,machine_learning,deep_learning,nlp,computer_vision"
 
-DEFAULT_IMPLIED = [
+'''DEFAULT_IMPLIED = [
     ("skill_spring_boot", "skill_spring"), ("skill_jenkins", "skill_ci_cd"), ("skill_github_actions", "skill_ci_cd"),
     ("skill_gitlab_ci", "skill_ci_cd"), ("skill_next_js", "skill_react"),
     ("skill_redshift", "skill_aws"), ("skill_redshift", "skill_data_warehouse"), ("skill_dynamodb", "skill_aws"),
     ("skill_dynamodb", "skill_nosql"), ("skill_bigquery", "skill_gcp"), ("skill_bigquery", "skill_data_warehouse"),
     ("skill_snowflake", "skill_data_warehouse"), ("skill_azure_synapse", "skill_azure"),
     ("skill_azure_synapse", "skill_data_warehouse"), ("skill_vertex_ai", "skill_gcp"), ("skill_sagemaker", "skill_aws"),
-]
+]'''
 
 # Hàm tính khoảng tin cây Wilson 95% cho tỷ lệ k/n (trả về tỷ lệ 0-1)
 def wilson_ci(k, n, z=1.96):
@@ -57,15 +56,15 @@ def norm_skill(name):
     name = name.strip()
     return name if name.startswith("skill_") else f"skill_{name}"
 
-
+# Xóa tiền tố skill_ để hiển thị ngắn gọn trong báo cáo
 def short(col):
     return col.replace("skill_", "")
 
-
+# Trả về danh sách cột lĩnh vực đã chuẩn hóa từ chuỗi đầu vào (cách nhau bằng dấu phẩy)
 def parse_domain_cols(text):
     return [norm_skill(c) for c in text.split(",") if c.strip()]
 
-
+# Chuyển tên kỹ năng thành một chuỗi định dạng thống nhất
 def slug_skill(name):
     return "skill_" + re.sub(r"[^a-z0-9]+", "_", str(name).lower()).strip("_")
 
@@ -79,7 +78,7 @@ def load_group_map(taxonomy_path):
         return {}
     return {slug_skill(c): g for c, g in zip(t.canonical, t.group)}
 
-
+# Đọc dữ liệu, chọn cột công nghệ, điều chỉnh độ rộng cho nhãn lĩnh vực
 def load_data(path, domain_cols, group_map=None):
     """Đọc file, chọn cột công nghệ, điều chỉnh độ rộng cho nhãn lĩnh vực."""
     df = pd.read_excel(path) if path.endswith((".xlsx", ".xls")) else pd.read_csv(path)
@@ -115,18 +114,17 @@ def load_data(path, domain_cols, group_map=None):
 
 def resolve_implied(arg, input_path, df, skill_cols):
     """Lấy danh sách (con, cha) của luật roll-up. Ưu tiên skill_implied_pairs.csv (build_skill_taxonomy.py xuất);"""
-    path = Path(arg) if arg else Path(input_path).parent / "skill_implied_pairs.csv"
+    path = Path(arg) if arg else Path("data/reference/skill_implied_pairs.csv")
+
+    if not path.exists():
+        raise FileNotFoundError(
+            f"Không tìm thấy file skill_implied_pairs.csv: {path}"
+        )
+    t = pd.read_csv(path, encoding="utf-8-sig")
+    pairs = list(zip(t["child"], t["implied_parent"]))
     cols = set(skill_cols)
-    if path.exists():
-        t = pd.read_csv(path, encoding="utf-8-sig")
-        pairs = list(zip(t["child"], t["implied_parent"]))
-        source = f"{path}"
-    else:
-        h = df[df.has_skills == 1]
-        pairs = [(c, p) for c, p in DEFAULT_IMPLIED
-                 if c in cols and p in cols and h[c].sum() > 0 and h.loc[h[c] == 1, p].mean() >= 0.99]
-        source = "danh sách dựng sẵn, đã kiểm chứng P(cha|con) >= 99% (không thấy skill_implied_pairs.csv)"
     pairs = [(c, p) for c, p in pairs if c in cols and p in cols]
+    source = str(path)
     return pairs, source
 
 # Loại trùng lặp cha-con: n_hard_skills_dedup = n_hard_skills - số họ cha-con bị đếm trùng (cha chỉ trừ khi có >= 1 con cùng xuất hiện).
