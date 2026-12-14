@@ -103,7 +103,7 @@ def load_data(path, domain_cols, group_map=None):
         df["groups_adjusted"] = lost > 0
     return df, skill_cols
 
-# Đọc danh sách cặp con-cha từ file skill_implied_pairs.csv
+
 def resolve_implied(arg, input_path, df, skill_cols):
     """Lấy danh sách (con, cha) của luật roll-up. Ưu tiên skill_implied_pairs.csv (build_skill_taxonomy.py xuất);"""
     path = Path(arg) if arg else Path("data/reference/skill_implied_pairs.csv")
@@ -132,7 +132,7 @@ def add_dedup(df, implied):
     df["n_hard_skills_dedup"] = (df["n_hard_skills"] - red).clip(lower=0)
     return df
 
-# Lọc JD hợp lệ theo vị trí và kỹ năng chuyên môn
+# Lọc JD hợp lệ
 def filter_jobs(df, roles):
     """has_skills == 1 và (nếu có cột skills_status) chỉ giữ 'has_hard': loại JD chỉ có noise, vì chúng"""
     g = df[df.expertise_category.isin(roles) & (df.has_skills == 1)]
@@ -145,8 +145,6 @@ def filter_jobs(df, roles):
 
 warnings.simplefilter("ignore", pd.errors.PerformanceWarning)
 
-CONCEPT_COLS = {"skill_mlops", "skill_data_lake", "skill_data_warehouse", "skill_microservices", "skill_event_driven"}
-
 COMBO_COLS = ["role", "size", "skills", "n", "pct", "ci_low_pct", "ci_high_pct",
               "expected_pct", "excess_pp", "expected_pairwise_pct", "excess_pairwise_pp",
               "p_b_given_a", "p_a_given_b", "jaccard", "phi", "expected_n_both",
@@ -154,7 +152,6 @@ COMBO_COLS = ["role", "size", "skills", "n", "pct", "ci_low_pct", "ci_high_pct",
 
 
 # BƯỚC 3  CORE STACK HAI TẦNG THEO VỊ TRÍ
-# Tính tỷ lệ xuất hiện và phân tầng kỹ năng thành core/common/no
 def core_stack_table(g, skill_cols, roles, core_thr, common_thr, small_n, children_of):
     rows = []
     for role in roles:
@@ -170,7 +167,7 @@ def core_stack_table(g, skill_cols, roles, core_thr, common_thr, small_n, childr
             tier = "core" if pct >= core_thr else ("common" if pct >= common_thr else "no")
             rows.append({"role": role, "n_jobs": n, "skill": col, "n": k, "pct": round(pct, 1),
                          "ci_low_pct": round(100 * lo, 1), "ci_high_pct": round(100 * hi, 1),
-                         "tier": tier, "is_concept": col in CONCEPT_COLS,
+                         "tier": tier,
                          "implied_children": ", ".join(children_of.get(col, [])),
                         })
     out = pd.DataFrame(rows)
@@ -180,7 +177,7 @@ def core_stack_table(g, skill_cols, roles, core_thr, common_thr, small_n, childr
 
 
 # BƯỚC 4  TỔ HỢP TRONG TẬP CORE + COMMON
-# Chọn skill phổ biến nhất trong tập core + common để tính tổ hợp
+
 def select_combo_skills(tax, role, max_skills):
     """4a: skill tầng core/common của vị trí, tối đa max_skills skill phổ biến nhất."""
     sub = tax[(tax.role == role) & (tax.tier.isin(["core", "common"]))].sort_values("pct", ascending=False)
@@ -280,7 +277,6 @@ def assemble_combos(pairs, triples, support_pct, min_abs_phi, top_k):
 
 
 # BƯỚC 5  KIỂM TRA CHẤT LƯỢNG, BÁO CÁO VÀ XUẤT FILE
-# Tìm ra các cặp (A -> B) có P(B|A) 
 def find_hidden_pairs(df, skill_cols, implied, min_n, min_pct):
     """5a: cặp (A -> B) có P(B|A) >= min_pct trên các job has_hard (mọi nhóm nghề), ít nhất min_n job có A,"""
     h = df[df.has_skills == 1]
@@ -301,7 +297,7 @@ def find_hidden_pairs(df, skill_cols, implied, min_n, min_pct):
     return pd.DataFrame(rows, columns=["skill_a", "implies_b", "n_a", "n_both", "pct_b_given_a", "n_b"]).sort_values(
         ["pct_b_given_a", "n_a"], ascending=False).reset_index(drop=True)
 
-# Tạo báo cáo
+
 def build_report(ctx):
     a, roles, tax, combos, hidden = ctx["a"], ctx["roles"], ctx["tax"], ctx["combos"], ctx["hidden"]
     rep = [f"Vị trí: {', '.join(roles)}",
@@ -321,7 +317,7 @@ def build_report(ctx):
             tt = t[t.tier == tier]
             rep.append(f"  Tầng {tier}: {len(tt)} skill" + (f" (hiển thị {cap} đầu)" if len(tt) > cap else ""))
             for s in tt.head(cap).itertuples():
-                note = ("  [khái niệm]" if s.is_concept else "") + (f"  [gồm cả JD chỉ ghi: {s.implied_children}]" if s.implied_children else "")
+                note = (f"  [gồm cả JD chỉ ghi: {s.implied_children}]" if s.implied_children else "")
                 rep.append(f"    {short(s.skill):<26} {s.pct:>5.1f}%  (CI95 {s.ci_low_pct:.1f}-{s.ci_high_pct:.1f}%, n={s.n}){note}")
         c = combos[combos.role == role]
         if c.empty:
@@ -357,7 +353,7 @@ def parse_args():
     ap.add_argument("--roles", default=",".join(TARGET_ROLES))
     ap.add_argument("--domain-cols", default=DEFAULT_DOMAIN_COLS,
                     help="nhãn lĩnh vực loại khỏi danh sách công nghệ, cách nhau bằng dấu phẩy (có hoặc không tiền tố skill_); để trống nếu không loại")
-    ap.add_argument("--implied-pairs", default="", help="đường dẫn skill_implied_pairs.csv (mặc định: cạnh file input)")
+    ap.add_argument("--implied-pairs", default="", help="đường dẫn skill_implied_pairs.csv (mặc định: data/reference/skill_implied_pairs.csv)")
     ap.add_argument("--core-threshold", type=float, default=30.0, help="%% JD tối thiểu của tầng core")
     ap.add_argument("--common-threshold", type=float, default=15.0, help="%% JD tối thiểu của tầng common")
     ap.add_argument("--small-n", type=int, default=100, help="vị trí có ít JD hơn mức này bị gắn cờ cỡ mẫu nhỏ")
