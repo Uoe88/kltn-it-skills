@@ -7,7 +7,7 @@ pip install -r requirements.txt
 [1. Collection]     src/collection/  ──▶  data/raw/{itviec, xomjobs, linkedin}/
                            │
                            ▼
-[2. Preprocessing]  src/preprocessing/clean_jobs.py   ──▶  data/processed/clean_jobs.csv
+[2. Preprocessing]  src/preprocessing/clean_jobs.py   ──▶  data/preprocessing/clean_jobs.csv
                            │
                            ▼
 [3. Taxonomy]       src/taxonomy/build_skill_taxonomy.py  ──▶  data/reference/ & data/derived/
