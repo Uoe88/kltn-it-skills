@@ -27,14 +27,6 @@ TARGET_ROLES = ["Backend", "Frontend", "Data Engineer", "Data Scientist", "AI En
 LANGUAGE_SKILL_COLS = {"skill_english", "skill_japanese"}
 DEFAULT_DOMAIN_COLS = "artificial_intelligence,machine_learning,deep_learning,nlp,computer_vision"
 
-'''DEFAULT_IMPLIED = [
-    ("skill_spring_boot", "skill_spring"), ("skill_jenkins", "skill_ci_cd"), ("skill_github_actions", "skill_ci_cd"),
-    ("skill_gitlab_ci", "skill_ci_cd"), ("skill_next_js", "skill_react"),
-    ("skill_redshift", "skill_aws"), ("skill_redshift", "skill_data_warehouse"), ("skill_dynamodb", "skill_aws"),
-    ("skill_dynamodb", "skill_nosql"), ("skill_bigquery", "skill_gcp"), ("skill_bigquery", "skill_data_warehouse"),
-    ("skill_snowflake", "skill_data_warehouse"), ("skill_azure_synapse", "skill_azure"),
-    ("skill_azure_synapse", "skill_data_warehouse"), ("skill_vertex_ai", "skill_gcp"), ("skill_sagemaker", "skill_aws"),
-]'''
 
 # Hàm tính khoảng tin cây Wilson 95% cho tỷ lệ k/n (trả về tỷ lệ 0-1)
 def wilson_ci(k, n, z=1.96):
@@ -111,7 +103,7 @@ def load_data(path, domain_cols, group_map=None):
         df["groups_adjusted"] = lost > 0
     return df, skill_cols
 
-
+# Đọc danh sách cặp con-cha từ file skill_implied_pairs.csv
 def resolve_implied(arg, input_path, df, skill_cols):
     """Lấy danh sách (con, cha) của luật roll-up. Ưu tiên skill_implied_pairs.csv (build_skill_taxonomy.py xuất);"""
     path = Path(arg) if arg else Path("data/reference/skill_implied_pairs.csv")
@@ -140,7 +132,7 @@ def add_dedup(df, implied):
     df["n_hard_skills_dedup"] = (df["n_hard_skills"] - red).clip(lower=0)
     return df
 
-# Lọc JD hợp lệ
+# Lọc JD hợp lệ theo vị trí và kỹ năng chuyên môn
 def filter_jobs(df, roles):
     """has_skills == 1 và (nếu có cột skills_status) chỉ giữ 'has_hard': loại JD chỉ có noise, vì chúng"""
     g = df[df.expertise_category.isin(roles) & (df.has_skills == 1)]
@@ -162,6 +154,7 @@ COMBO_COLS = ["role", "size", "skills", "n", "pct", "ci_low_pct", "ci_high_pct",
 
 
 # BƯỚC 3  CORE STACK HAI TẦNG THEO VỊ TRÍ
+# Tính tỷ lệ xuất hiện và phân tầng kỹ năng thành core/common/no
 def core_stack_table(g, skill_cols, roles, core_thr, common_thr, small_n, children_of):
     rows = []
     for role in roles:
@@ -187,6 +180,7 @@ def core_stack_table(g, skill_cols, roles, core_thr, common_thr, small_n, childr
 
 
 # BƯỚC 4  TỔ HỢP TRONG TẬP CORE + COMMON
+# Chọn skill phổ biến nhất trong tập core + common để tính tổ hợp
 def select_combo_skills(tax, role, max_skills):
     """4a: skill tầng core/common của vị trí, tối đa max_skills skill phổ biến nhất."""
     sub = tax[(tax.role == role) & (tax.tier.isin(["core", "common"]))].sort_values("pct", ascending=False)
@@ -286,6 +280,7 @@ def assemble_combos(pairs, triples, support_pct, min_abs_phi, top_k):
 
 
 # BƯỚC 5  KIỂM TRA CHẤT LƯỢNG, BÁO CÁO VÀ XUẤT FILE
+# Tìm ra các cặp (A -> B) có P(B|A) 
 def find_hidden_pairs(df, skill_cols, implied, min_n, min_pct):
     """5a: cặp (A -> B) có P(B|A) >= min_pct trên các job has_hard (mọi nhóm nghề), ít nhất min_n job có A,"""
     h = df[df.has_skills == 1]
@@ -306,7 +301,7 @@ def find_hidden_pairs(df, skill_cols, implied, min_n, min_pct):
     return pd.DataFrame(rows, columns=["skill_a", "implies_b", "n_a", "n_both", "pct_b_given_a", "n_b"]).sort_values(
         ["pct_b_given_a", "n_a"], ascending=False).reset_index(drop=True)
 
-
+# Tạo báo cáo
 def build_report(ctx):
     a, roles, tax, combos, hidden = ctx["a"], ctx["roles"], ctx["tax"], ctx["combos"], ctx["hidden"]
     rep = [f"Vị trí: {', '.join(roles)}",

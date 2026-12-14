@@ -30,15 +30,6 @@ LANGUAGE_SKILL_COLS = {"skill_english", "skill_japanese"}
 
 DEFAULT_DOMAIN_COLS = "artificial_intelligence,machine_learning,deep_learning,nlp,computer_vision" #cần loại bỏ khỏi hard skill nếu có
 
-DEFAULT_IMPLIED = [
-    ("skill_spring_boot", "skill_spring"), ("skill_jenkins", "skill_ci_cd"), ("skill_github_actions", "skill_ci_cd"),
-    ("skill_gitlab_ci", "skill_ci_cd"), ("skill_next_js", "skill_react"),
-    ("skill_redshift", "skill_aws"), ("skill_redshift", "skill_data_warehouse"), ("skill_dynamodb", "skill_aws"),
-    ("skill_dynamodb", "skill_nosql"), ("skill_bigquery", "skill_gcp"), ("skill_bigquery", "skill_data_warehouse"),
-    ("skill_snowflake", "skill_data_warehouse"), ("skill_azure_synapse", "skill_azure"),
-    ("skill_azure_synapse", "skill_data_warehouse"), ("skill_vertex_ai", "skill_gcp"), ("skill_sagemaker", "skill_aws"),
-]
-
 # Hàm tính khoảng tin cậy Wilson 95% cho tỷ lệ k/n (trả về 0<tỷ lệ<1)
 def wilson_ci(k, n, z=1.96):
     """Khoảng tin cậy Wilson 95% cho tỷ lệ k/n (trả về tỷ lệ 0-1)."""
@@ -115,20 +106,14 @@ def load_data(path, domain_cols, group_map=None):
 
 # Loại cha-con: n_hard_skills_dedup = n_hard_skills - số họ cha-con bị đếm trùng (cha chỉ trừ khi có >= 1 con cùng xuất hiện).
 def resolve_implied(arg, input_path, df, skill_cols):
-    """Lấy danh sách (con, cha) của luật roll-up. (skill_implied_pairs.csv);"""
-    path = Path(arg) if arg else Path(input_path).parent / "skill_implied_pairs.csv"
+    """Lấy danh sách (con, cha) của luật roll-up từ skill_implied_pairs.csv (build_skill_taxonomy.py xuất)."""
+    path = Path(arg) if arg else Path("data/reference/skill_implied_pairs.csv")
+    if not path.exists():
+        raise FileNotFoundError(f"Không tìm thấy file skill_implied_pairs.csv: {path}")
+    t = pd.read_csv(path, encoding="utf-8-sig")
     cols = set(skill_cols)
-    if path.exists():
-        t = pd.read_csv(path, encoding="utf-8-sig")
-        pairs = list(zip(t["child"], t["implied_parent"]))
-        source = f"{path}"
-    else:
-        h = df[df.has_skills == 1]
-        pairs = [(c, p) for c, p in DEFAULT_IMPLIED
-                 if c in cols and p in cols and h[c].sum() > 0 and h.loc[h[c] == 1, p].mean() >= 0.99]
-        source = "danh sách dựng sẵn, đã kiểm chứng P(cha|con) >= 99% (không thấy skill_implied_pairs.csv)"
-    pairs = [(c, p) for c, p in pairs if c in cols and p in cols]
-    return pairs, source
+    pairs = [(c, p) for c, p in zip(t["child"], t["implied_parent"]) if c in cols and p in cols]
+    return pairs, str(path)
 
 # Xóa trùng cha-con
 def add_dedup(df, implied):
@@ -412,7 +397,7 @@ def parse_args():
     ap.add_argument("--roles", default=",".join(TARGET_ROLES))
     ap.add_argument("--domain-cols", default=DEFAULT_DOMAIN_COLS, help="nhãn lĩnh vực loại khỏi danh sách công nghệ")
     ap.add_argument("--taxonomy", default="skill_taxonomy.csv", help="dùng để điều chỉnh n_skill_groups khi bỏ nhãn lĩnh vực (tùy chọn)")
-    ap.add_argument("--implied-pairs", default="", help="đường dẫn skill_implied_pairs.csv (mặc định: cạnh file input)")
+    ap.add_argument("--implied-pairs", default="", help="đường dẫn skill_implied_pairs.csv (mặc định: data/reference/skill_implied_pairs.csv)")
     ap.add_argument("--hard-skills", default="", help="CSV danh sách kỹ năng khó (cột 'skill'); mặc định dùng đề xuất khởi đầu trong code")
     ap.add_argument("--rare-pct", type=float, default=5.0, help="skill hiếm: tần suất < ngưỡng %% trong JD của nghề")
     ap.add_argument("--min-cell", type=int, default=15, help="ô nghề x level có ít JD hơn mức này bị gắn cờ cell_n_small")
